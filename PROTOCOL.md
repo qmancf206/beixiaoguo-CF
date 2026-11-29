@@ -33,6 +33,8 @@
 
 发布版本变更时，核对并同步：`VERSION`、`package.json`、`functions/api/v1/[[path]].js` API 版本、`public/assets/app.js` 的 `APP_VERSION`、`public/index.html` 中的 JS/CSS 查询版本和页脚、测试中的版本断言，以及 README/交接/开发日志。
 
+测试中校验 HTML 静态资源版本时，应从 `package.json` 读取版本号并动态断言（例如判断 HTML 是否包含 `?v=` + `pkg.version`），不要再把 `0.x.y` 硬编码进测试正则；否则每次升版都可能让 npm test 在资源已经正确升级后仍失败。
+
 `public/_headers` 对 `/assets/*` 使用一年 `immutable` 缓存。任何 JS/CSS 改动都必须更换 HTML 里的对应资源 URL 版本参数；不能部署同名文件后就假设浏览器一定会重新下载。不要为了每次版本更新而无依据地放宽缓存头。
 
 ## 5. 测试、CI 与生产边界
