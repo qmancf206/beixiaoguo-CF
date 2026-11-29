@@ -1,3 +1,9 @@
+## 0.1.25 隐私静态检查 CI 结果 — 2026-11-29
+
+- 提交 1676b290b2576132fe81d909afd85d8ccfa565dd 扩展 scripts/check-static.mjs，确保上游诊断接口设置 no-store/no-cache/no-referrer，且 trace 只写 host/expiry，不写完整上游 URL 或会话 token。
+- 最新已完成 CI Run #46279695223 通过：https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279695223。Windows npm test、Linux 静态与 SDK 测试、Cloudflare Pages Functions 构建和 WASM smoke、独立 Workers 构建和 WASM smoke 全部成功。
+- 当前生产部署仍未实测确认。维护仓库的绿色 CI 只验证源代码/构建；部署 fork 与线上 p.hiu.us.kg / w.hiu.us.kg 的实际版本必须独立核对。
+
 ## 0.1.25 安全回归补强 — 明确区分 helper 单测与 route 静态断言
 
 - 复核测试后确认：`scripts/test-media-source-diagnostic.mjs` 只导入纯 resolver helper，并不直接运行完整 API route。之前的概述不应把 no-store 头和 trace 脱敏说成这项单测的运行时覆盖。
@@ -5,7 +11,7 @@
 - 区分验证边界：resolver 行为由运行时单测覆盖；route 集成环境由 Pages/Workers WASM smoke build 覆盖路径能编译启动；日志字段与安全响应头由静态回归断言保护。没有真实生产浏览器验收前，仍不能把 Cloudflare 生产部署标为已验证。
 ## 0.1.25 最终验证摘要 — 2026-11-29
 
-- 当前维护仓库 main：`86d548a90cc5468db4dddd6f3f89c10a125a5208`。一键复制实现、独立 resolver、动态版本断言已通过 CI Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988)；随后同步交接文档的 Run [#46279254570](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279254570) 亦通过。
+- 当时维护仓库 main：`86d548a90cc5468db4dddd6f3f89c10a125a5208`（后续追加静态安全断言后请以当前 HEAD 为准）。一键复制实现、独立 resolver、动态版本断言已通过 CI Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988)；随后同步交接文档的 Run [#46279254570](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279254570) 亦通过。
 - 两个绿色运行均覆盖 Windows npm test、Linux 静态/SDK 测试、Pages Functions bundle + WASM runtime smoke、Workers bundle + WASM runtime smoke。
 - 当前代码版本为 0.1.25，包含 DEBUG 的“复制当前集上游测试地址”按钮与 `GET /api/v1/media-source/:token`。首次测试导入路径和 0.1.24 硬编码断言都已修复。
 - 生产 Pages 最新已知版本仍是此前实测的 0.1.24；本轮无法确认 Cloudflare 是否已自动部署 0.1.25。生产 fork `qmancf206/beixiaoguo-CF` 当前仍为 `544422919c05b9b05b89f8f690ad079dda6bd945`，连接只读，因此 Worker 线尚未同步。
