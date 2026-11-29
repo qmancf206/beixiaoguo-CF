@@ -140,6 +140,23 @@
     state.toastTimer = window.setTimeout(() => el.classList.remove("show"), 2400);
   }
 
+  function loadFavorites() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem("beixiaoguo.favorites") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveFavorites() {
+    try {
+      window.localStorage.setItem("beixiaoguo.favorites", JSON.stringify(state.favorites));
+    } catch (_) {
+      showToast("浏览器存储空间不可用，收藏未能保存");
+    }
+  }
+
   function loadDebugEntries() {
     try {
       const value = JSON.parse(window.localStorage.getItem(DEBUG_STORAGE_KEY) || "[]");
