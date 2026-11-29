@@ -19,7 +19,7 @@
 ### 代码提交与验证边界
 - 核心修改提交：`7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、`b17348b4fb9714281daea4d248866e82a0fd06af`；回归检查提交：`0907a592ab8cf527e5ffb44ead8b7c58dc559c80`、`c42f816c3583c54fed1dff1c45ea6177f7a406c0`。版本文件与资源 URL 变更提交：`fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d`、`d0bb705597689765c9a91960a95d34bc843350a1`、`36c85ee281eb777c31ba6fa813d2c1e547581cdd`（补齐 HTML 中脚本 URL 与页脚的最后两个旧版本号）。
 - 当前修订链的最终 CI 必须重新核实；旧的 0.1.23 CI 只验证旧检查范围，不能证明 0.1.24 回归通过。
-- 部署 fork `qmancf206/beixiaoguo-CF` 仍为 `cf5dfadc4c138802ddbd2f0e1426cd293fd051c1`（0.1.23），它此前的 Workers/Pages Build 成功不代表本次 0.1.24 已部署。当前连接对 fork 只读；生产健康接口和真实页面验收尚未取得证据。
+- 部署 fork `qmancf206/beixiaoguo-CF` 后续已同步到 `b648254adc2c472d9c4557b1d2761bacb7b7b896`（0.1.24），包含前端函数恢复；但其测试文件仍硬编码要求 HTML 资源版本为 0.1.23，尚未包含维护 main 的动态断言修复 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e`。当前连接对 fork 只读；生产健康接口和真实页面验收尚未取得证据。
 - 下一步：确认本次维护 main 的全部必需 CI；由有权限账号将 0.1.24 快进同步到部署 fork，等 Cloudflare Build 完成，验证生产 `GET /api/v1/health` 为 0.1.24，再实测主页交互和播放状态。
 
 ---
