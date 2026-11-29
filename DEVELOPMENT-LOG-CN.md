@@ -1,8 +1,16 @@
+## 0.1.25 最终验证摘要 — 2026-11-29
+
+- 当前维护仓库 main：`86d548a90cc5468db4dddd6f3f89c10a125a5208`。一键复制实现、独立 resolver、动态版本断言已通过 CI Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988)；随后同步交接文档的 Run [#46279254570](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279254570) 亦通过。
+- 两个绿色运行均覆盖 Windows npm test、Linux 静态/SDK 测试、Pages Functions bundle + WASM runtime smoke、Workers bundle + WASM runtime smoke。
+- 当前代码版本为 0.1.25，包含 DEBUG 的“复制当前集上游测试地址”按钮与 `GET /api/v1/media-source/:token`。首次测试导入路径和 0.1.24 硬编码断言都已修复。
+- 生产 Pages 最新已知版本仍是此前实测的 0.1.24；本轮无法确认 Cloudflare 是否已自动部署 0.1.25。生产 fork `qmancf206/beixiaoguo-CF` 当前仍为 `544422919c05b9b05b89f8f690ad079dda6bd945`，连接只读，因此 Worker 线尚未同步。
+- 端到端部署验收仍待完成：确认 `p.hiu.us.kg` API/主页实际版本为 0.1.25 后，正常播放一集，进入 DEBUG 点击“复制当前集上游测试地址”，再到 Next 页面粘贴并测试 1 KiB Range。
+
 ## 0.1.25 CI 修正 — 动态化 HEIC 回归测试版本断言
 
 - Run [#46278979979](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278979979) 中，新增的媒体地址 helper 测试通过；随后既有 `scripts/test-image-client-fallback.mjs` 仍硬编码要求 `package.json.version === "0.1.24"`，导致升到 0.1.25 后失败。
 - 已在提交 `0c7628ac3586e10a584c0bca9d6497c3cb999a5f` 移除此硬编码，改为校验 package.json 与 VERSION 一致，同时验证 API VERSION 与前端 APP_VERSION 均匹配发布版本；HEIC 回退测试现在可以跨版本复用。
-- 针对上述提交的 GitHub Actions Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988) 正在运行，最终结果待核实。生产功能仍未确认部署。
+- 针对上述提交的 GitHub Actions Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988) 已成功；后续同步交接记录的 Run [#46279254570](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279254570) 也已成功。生产功能是否已部署仍需单独验证。
 
 ## 0.1.25 CI 修正 — 避免测试初始化完整 Go/WASM API runtime
 
