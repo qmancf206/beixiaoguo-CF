@@ -1,6 +1,17 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-11-29；0.1.24）
+## 当前维护状态（2026-11-29；0.1.25）
+
+### 本轮用户最新目标与实现
+
+- 用户要求降低获取上游视频 URL 的操作成本，不再让用户手动在 Chrome Network 面板里查长链接。
+- 已在维护仓库提交实现：`8a8096f9fdf82d39cc29ded2bf9909fca6f1c5e6`（`feat: add one-click upstream media test URL copy`）。
+- `GET /api/v1/media-source/:token` 从现有加密媒体会话中解封装主上游 HTTPS 地址；只返回 URL、host 和 expiry，不返回 CENC 内容密钥。会话无效返回 404，过期返回 410，未配置 Secret 时失败关闭，只支持 GET，响应 no-store。
+- 主页 DEBUG 增加“复制当前集上游测试地址”。操作方式：在 `p.hiu.us.kg` 正常播放一集 → 右上角 DEBUG → 点击该按钮 → 去 Next 实验页粘贴 → 点击“测试 1 KiB Range”。换到不同分集后可以再次复制另一条 URL。
+- 复制动作不写入 DEBUG 日志、诊断包或本地存储；服务端 trace 对会话令牌使用 `media-source/:token` 占位，仅记录上游 host 和 expiry。地址可能带短时签名，只用于自己的 Range 测试，禁止分享或提交。
+- 新增 `scripts/test-media-source-diagnostic.mjs`，覆盖成功、过期、无效 token、缺失 Secret、方法限制、no-store 头以及 trace 不泄露 URL、令牌和密钥。
+- 维护仓库当前 main 的实现提交 CI 已触发：https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385；交付前必须刷新状态。后续文档同步提交也会触发新 CI，须核对那次结果。
+- 代码提交前维护仓库 main 为 `2bd59d81f794347d2be34ebfc871765b0f5e9837`，部署 fork main 为 `544422919c05b9b05b89f8f690ad079dda6bd945`。当前连接对 fork 只读，未声称已同步 fork。生产 Pages 原先实测版本为 0.1.24；0.1.25 是否已上线、Worker fork 是否同步，仍需独立确认。
 
 ### 用户最新反馈
 - 用户明确反馈：主页仍显示“正在连接片库…”，DEBUG、榜单等点击均无反应；用户已在隐私模式，不应再把缓存解释当成主要根因或反复建议 Ctrl+F5。

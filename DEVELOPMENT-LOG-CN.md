@@ -1,3 +1,22 @@
+## 0.1.25 — 2026-11-29：一键复制当前集上游 Range 测试地址
+
+### 用户目标
+- 用户反馈从 Chrome Network 手动找有效媒体 URL 太难，要求后端从当前播放会话取地址，前台给出一键复制入口。
+
+### 实施
+- 新增同源 `GET /api/v1/media-source/:token`，从 AES-GCM 加密媒体会话解封装第一条上游 HTTPS 地址。响应只包含 URL、host、expiry，不返回 CENC 密钥；无效 session 为 404、过期 session 为 410、缺失 Secret 为 503，非 GET 为 405。
+- DEBUG 面板增加“复制当前集上游测试地址”按钮。只有显式点击才取地址并写入剪贴板；如果是本来直接加载的 HTTPS 媒体 URL，则直接复制播放器当前 URL。签名 URL 不进入应用 DEBUG、脱敏报告或持久化。
+- 服务端将 `media-source/:token` 用作 endpoint trace 标签，只记 host 和 expiry，不记 URL/query/token/key。响应添加 no-store/no-referrer；新集成测试覆盖成功、错误路径、头部和日志脱敏。
+- 版本统一升至 0.1.25，并刷新 HTML JS/CSS 资源查询参数。
+
+### 用户操作流程
+- 打开 `p.hiu.us.kg` 并正常播放任意一集 → 右上角 DEBUG → 点击“复制当前集上游测试地址” → 打开 Next 实验页面 → 粘贴到“上游视频 URL” → 测试 1 KiB Range。若想采样其他 CDN/分集，换集后重新复制一次。
+- 原始上游 URL 可能有短时签名，请只在本人浏览器中测试，不得分享、提交 GitHub 或放入 DEBUG/HAR。
+
+### 验证边界
+- 维护仓库实现提交：`8a8096f9fdf82d39cc29ded2bf9909fca6f1c5e6`。CI Run：https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385（状态待交付前核实）。
+- 维护仓库提交与 CI 不代表 Cloudflare Pages 或 Workers 已部署。部署 fork `qmancf206/beixiaoguo-CF` 当前读取为 `544422919c05b9b05b89f8f690ad079dda6bd945`，连接权限为只读，尚未同步；生产实际版本待验收。
+
 ## 0.1.24 — 2026-11-29：恢复主页初始化与播放状态辅助函数
 
 ### 用户反馈与根因确认
