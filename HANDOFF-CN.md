@@ -19,7 +19,7 @@
 - 根目录 `PROTOCOL.md` 加入一条强制检查：顶层 `state` 初始化调用的辅助函数必须有定义，不能只看 DOM ID。
 
 ### 当前代码与测试状态
-- 0.1.24 代码修订提交链：恢复收藏 helper `7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、恢复播放心跳 helper `b17348b4fb9714281daea4d248866e82a0fd06af`、回归检查 `0907a592ab8cf527e5ffb44ead8b7c58dc559c80` 和 `c42f816c3583c54fed1dff1c45ea6177f7a406c0`；版本与缓存同步提交包含 `fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d` 和 `d0bb705597689765c9a91960a95d34bc843350a1`。
+- 0.1.24 代码修订提交链：恢复收藏 helper `7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、恢复播放心跳 helper `b17348b4fb9714281daea4d248866e82a0fd06af`、回归检查 `0907a592ab8cf527e5ffb44ead8b7c58dc559c80` 和 `c42f816c3583c54fed1dff1c45ea6177f7a406c0`；版本与缓存同步提交包含 `fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d` 和 `d0bb705597689765c9a91960a95d34bc843350a1`、`36c85ee281eb777c31ba6fa813d2c1e547581cdd`（最终补齐 HTML 中 JS/CSS 缓存参数与页脚版本） 。
 - 维护仓库现已是 0.1.24 代码；完整 CI 状态待本次修订链全部完成后重新核实。不能引用此前 0.1.23 的绿色 CI 来代替本次回归验证。
 
 ### 部署边界与下一步第一动作
