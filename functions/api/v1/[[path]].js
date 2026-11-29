@@ -3,7 +3,7 @@ import { createClient, SearchFilter } from "openhongguo";
 import { ensureCencRuntime } from "../../cenc-runtime.js";
 import { openMediaSession, parseByteRange, parseContentRange, safeMediaSource, sealMediaSession } from "../../media-session.js";
 
-const VERSION = "0.1.24";
+const VERSION = "0.1.25";
 const MAX_CLIENTS = 128;
 const MAX_PROFILES = 256;
 const clients = new Map();
@@ -89,6 +89,7 @@ function runtimeDiagnostics() {
 function describeEndpoint(parts) {
   if (parts[0] === "series" && parts.length > 1) return "series/:id/" + (parts[2] || "detail");
   if (parts[0] === "play" && parts.length > 1) return "play/:episodeId";
+  if (parts[0] === "media-source" && parts.length > 1) return "media-source/:token";
   if (parts[0] === "debug") return "debug/logs";
   return parts.join("/") || "root";
 }
@@ -883,6 +884,45 @@ export async function onRequest(context) {
         debugRecord(session,"info","playback.cenc.session.ready",{episodeId:parts[1],sourceCount:safeSources.length,expiresAt},requestTrace);
       }
       return sendJson(data);
+    }
+    if (parts[0] === "media-source" && parts.length === 2) {
+      if (request.method !== "GET") {
+        return sendError(405, "MEDIA_SOURCE_METHOD_NOT_ALLOWED", "上游测试地址只允许 GET 请求。");
+      }
+      const secret = context.env?.BXG_MEDIA_SECRET;
+      if (typeof secret !== "string" || secret.length < 32) {
+        return sendError(503, "MEDIA_SECRET_REQUIRED", mediaSecretSetupMessage(runtimeName));
+      }
+      let media;
+      try {
+        media = await openMediaSession(parts[1], secret);
+      } catch (_) {
+        return sendError(404, "MEDIA_SESSION_INVALID", "播放会话无效，请重新播放当前分集后重试。");
+      }
+      if (media.exp <= Date.now()) {
+        return sendError(410, "MEDIA_SESSION_EXPIRED", "播放会话已过期，请重新播放当前分集后重试。");
+      }
+      let source;
+      try {
+        source = new URL(safeMediaSource(media.sources[0]));
+      } catch (_) {
+        return sendError(502, "MEDIA_SOURCE_REJECTED", "无法提取有效的上游测试地址，请重新播放当前分集。");
+      }
+      // Never put the signed source URL or content key in diagnostic logs.
+      debugRecord(session, "info", "media.source-diagnostic.ready", {
+        host: source.hostname,
+        expiresAt: media.exp
+      }, requestTrace);
+      return sendJson({
+        url: source.href,
+        host: source.hostname,
+        expiresAt: media.exp
+      }, 200, {
+        "Cache-Control": "no-store",
+        "Pragma": "no-cache",
+        "Referrer-Policy": "no-referrer",
+        "X-Robots-Tag": "noindex, nofollow"
+      });
     }
     if (parts[0] === "media" && parts[1]) {
       return sendResponse(await proxyProtectedMedia(parts[1], request, context.env, session, requestTrace, runtimeName));

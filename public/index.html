@@ -11,8 +11,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <title>贝小果 Lite · 短剧时间</title>
-  <link rel="stylesheet" href="/assets/app.css?v=0.1.24">
-  <script defer src="/assets/app.js?v=0.1.24"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=0.1.25">
+  <script defer src="/assets/app.js?v=0.1.25"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -77,7 +77,7 @@
     </main>
 
     <footer class="footer">
-      <span>贝小果 <b>0.1.24</b></span>
+      <span>贝小果 <b>0.1.25</b></span>
       <span>通过 Cloudflare 边缘网络提供服务 · 收藏与会话标识保存在当前浏览器</span>
     </footer>
   </div>
@@ -116,9 +116,10 @@
       <div class="debug-actions">
         <button id="debug-refresh" class="settings-secondary" type="button">↻ 刷新日志</button>
         <button id="debug-copy" class="settings-primary" type="button">复制完整诊断包</button>
+        <button id="debug-copy-upstream" class="settings-secondary" type="button">复制当前集上游测试地址</button>
         <button id="debug-clear" class="settings-secondary" type="button">清空本会话日志</button>
       </div>
-      <p class="debug-privacy">日志只返回当前浏览器会话对应的服务端记录；请求参数、完整封面地址、Cookie 和签名信息不会展示。</p>
+      <p class="debug-privacy">诊断日志不会展示请求参数、Cookie、签名 URL 或内容密钥。只有点击“复制当前集上游测试地址”时才会单独取得并复制上游临时地址；该地址可能带有短时签名，请勿分享或写入日志。</p>
       <pre id="debug-output" class="debug-output" aria-live="polite">等待日志…</pre>
     </div>
   </dialog>

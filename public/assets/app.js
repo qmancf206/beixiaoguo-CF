@@ -20,7 +20,7 @@
   let playerControlsTimer = 0;
   let deferredInstallPrompt = null;
   const DEBUG_STORAGE_KEY = "beixiaoguo.cf.debug-log";
-  const APP_VERSION = "0.1.24";
+  const APP_VERSION = "0.1.25";
   const EDGE_PREFETCH_COUNT = 6;
   const BROWSER_PRELOAD_COUNT = 3;
   const MAX_DEBUG_ENTRIES = 180;
@@ -335,6 +335,89 @@
       debugWrite("error", "debug.server.refresh.failed", {message:error.message || error});
       renderDebugPanel();
     }
+  }
+
+  async function copyCurrentUpstreamTestAddress() {
+    const button = $("#debug-copy-upstream");
+    const video = $("#web-player");
+    const raw = video && (video.getAttribute("src") || video.src || video.currentSrc || "");
+    if (!raw) {
+      showToast("请先播放一集，再复制上游测试地址");
+      return;
+    }
+
+    let current;
+    try { current = new URL(raw, window.location.origin); }
+    catch (_) {
+      showToast("当前播放地址无效，请重新播放后重试");
+      return;
+    }
+
+    let upstreamUrl = "";
+    const match = current.origin === window.location.origin
+      ? current.pathname.match(/^\/api\/v1\/media\/([A-Za-z0-9_-]+)$/)
+      : null;
+
+    if (match) {
+      if (button) button.disabled = true;
+      try {
+        const response = await fetch("/api/v1/media-source/" + match[1], {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Accept": "application/json",
+            "X-BXG-Session": playbackClientId
+          }
+        });
+        let payload = null;
+        try { payload = await response.json(); } catch (_) {}
+        if (!response.ok) {
+          throw new Error(payload && payload.error && payload.error.message
+            ? payload.error.message : "取得上游测试地址失败，请重新播放当前分集");
+        }
+        const parsed = new URL(payload && payload.url);
+        if (parsed.protocol !== "https:" || parsed.username || parsed.password ||
+            (payload.host && payload.host !== parsed.hostname)) {
+          throw new Error("服务端返回的上游地址无效，请重新播放当前分集");
+        }
+        upstreamUrl = parsed.href;
+      } catch (error) {
+        showToast(error && error.message ? error.message : "取得上游测试地址失败");
+        return;
+      } finally {
+        if (button) button.disabled = false;
+      }
+    } else if (current.protocol === "https:" && current.origin !== window.location.origin &&
+               !current.username && !current.password) {
+      // Unprotected streams may already be direct upstream URLs.
+      upstreamUrl = current.href;
+    } else {
+      showToast("当前播放流不是可提取的媒体地址，请先播放当前分集");
+      return;
+    }
+
+    const host = new URL(upstreamUrl).hostname;
+    try {
+      await navigator.clipboard.writeText(upstreamUrl);
+      showToast("已复制上游测试地址（" + host + "），去 Next 的 Range 测试框粘贴；临时地址请勿分享");
+      return;
+    } catch (_) {}
+
+    const field = document.createElement("textarea");
+    field.value = upstreamUrl;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (_) {}
+    field.remove();
+    if (copied) {
+      showToast("已复制上游测试地址（" + host + "）；临时地址请勿分享");
+      return;
+    }
+    window.prompt("自动复制失败，请手动复制此临时上游地址。不要分享或写入日志。", upstreamUrl);
   }
 
   function debugBundle() {
@@ -2375,6 +2458,7 @@
     if (event.target === $("#debug-dialog")) $("#debug-dialog").close();
   });
   $("#debug-refresh").addEventListener("click", refreshDebugPanel);
+  $("#debug-copy-upstream").addEventListener("click", copyCurrentUpstreamTestAddress);
   $("#debug-copy").addEventListener("click", async () => {
     const payload = JSON.stringify(debugBundle(), null, 2);
     try {
