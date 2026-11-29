@@ -22,6 +22,10 @@
 - 0.1.24 代码修订提交链：恢复收藏 helper `7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、恢复播放心跳 helper `b17348b4fb9714281daea4d248866e82a0fd06af`、回归检查 `0907a592ab8cf527e5ffb44ead8b7c58dc559c80` 和 `c42f816c3583c54fed1dff1c45ea6177f7a406c0`；版本与缓存同步提交包含 `fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d` 和 `d0bb705597689765c9a91960a95d34bc843350a1`、`36c85ee281eb777c31ba6fa813d2c1e547581cdd`（最终补齐 HTML 中 JS/CSS 缓存参数与页脚版本） 。
 - 维护仓库现已是 0.1.24 代码；完整 CI 状态待本次修订链全部完成后重新核实。不能引用此前 0.1.23 的绿色 CI 来代替本次回归验证。
 
+### 最新 CI 红叉排查（新增，2026-11-29）
+- 用户反馈 0.1.24 的 CI 显示红叉。复查 `scripts/test-image-client-fallback.mjs` 发现两个资源地址断言仍硬编码匹配 `0.1.23`，但主页资源 URL 已按发布版本升至 `0.1.24`；因此该测试会在版本检查处失败。这是本轮版本同步遗漏，不应归咎于生产或缓存。
+- 先把断言字面量改成 0.1.24（提交 `9fc0cf388d9f7753d0f214cf0a8850f2f0770c7e`），随后进一步改成依据 `pkg.version` 动态检查 `/assets/app.js?v=` 与 `/assets/app.css?v=`，避免下次升版再次出现同类失败（提交 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e`）。
+- 当前连接未提供推送触发的 GitHub Actions workflow run 列表/Checks API 读取能力（`fetch_commit_workflow_runs` 仅覆盖 PR 触发运行，combined commit status 也不包含这类 Actions checks），因此最新提交的完整 CI 是否转绿仍是**未知**。不能把这次代码修正本身当作 CI 通过。应在 [GitHub Actions](https://github.com/xiaobei206/beixiaoguo-CF/actions) 检查最新 main 提交的全部 job。
 ### 部署边界与下一步第一动作
 - 部署 fork `qmancf206/beixiaoguo-CF` 最新核验仍停在 `cf5dfadc4c138802ddbd2f0e1426cd293fd051c1`（0.1.23）。它的 Workers Builds 与 Pages 检查虽曾通过，但属于旧版，不是 0.1.24 验证。
 - 当前连接对部署 fork 只有只读权限，不能替用户同步代码。0.1.24 尚未进入部署 fork；真实生产 `GET /api/v1/health` 版本未知，不能声称线上已恢复。
