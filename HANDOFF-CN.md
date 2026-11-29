@@ -1,27 +1,33 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-11-29；0.1.23）
+## 当前维护状态（2026-11-29；0.1.24）
 
-### 用户最新反馈与已证实原因
-- 用户报告主页始终显示“正在连接片库…”，DEBUG 计数为 0，导航、搜索、刷新和排行榜均不可用。
-- 提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 的差异证实：0.1.22 主页精简时删除了 `public/index.html` 的上游探测按钮/弹窗，却留下 `public/assets/app.js` 对 `#image-probe-button` 等已删除元素的直接事件绑定。查询返回 `null`，调用 `.addEventListener` 会中断主页 IIFE，后续主页事件和首次 `loadView("discover", false)` 都无法执行。
-- 后续提交 `fafa02c0981ee8bfd2438c2f8782b936e0943a03` 删除了这些残留绑定，但 HTML 仍引用 `app.js?v=0.1.22`。由于 `public/_headers` 对 `/assets/*` 设为一年 `immutable` 缓存，坏版资源 URL 仍可能被浏览器复用；生产浏览器实际加载哪份文件仍需实测确认。
+### 用户最新反馈
+- 用户明确反馈：主页仍显示“正在连接片库…”，DEBUG、榜单等点击均无反应；用户已在隐私模式，不应再把缓存解释当成主要根因或反复建议 Ctrl+F5。
+- 该现象应按前端入口脚本在初始化阶段中断处理，而不是先假定后端 API 或片库故障。
 
-### 0.1.23 本轮修复
-- 版本统一升至 `0.1.23`：`VERSION`、`package.json`、API 版本、前端 DEBUG 版本、主页页脚、JS/CSS 查询参数和 HEIC 回归测试断言同步更新。
-- HTML 改用 `/assets/app.js?v=0.1.23` 与 `/assets/app.css?v=0.1.23`，避免继续使用 0.1.22 的不可变缓存键；保留现有缓存策略。
-- `scripts/check-static.mjs` 新增回归检查：主页启动阶段所有直接以 `$("#id").addEventListener(...)` 形式绑定的 ID 必须存在于初始 HTML，并检查首次发现页加载调用仍存在。详情/播放器动态控件不纳入静态 ID 检查。
-- 新增根目录 `PROTOCOL.md`，规范后续 GPT 的接手、UI 删除、缓存版本、前端验证、CI 和交接步骤。业务 API、榜单、搜索、播放和收藏逻辑未改动。
+### 已证实的代码根因
+- 复核提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 的差异发现：0.1.22 精简功能时，删除 `loadFavorites()`、`saveFavorites()`、`setPlaybackActivity()` 的函数定义，却留下了仍在调用它们的代码。
+- 当前修复前的 `public/assets/app.js` 仍包含 `favorites: loadFavorites()`，但不存在 `function loadFavorites()`。它在构造顶层 `state` 时立即调用，抛出 `ReferenceError: loadFavorites is not defined`；该错误发生在任何导航、搜索、刷新、DEBUG 事件绑定之前，也早于首次 `loadView("discover", false)`。这与用户描述的所有交互同时失灵完全吻合。当前没有生产浏览器控制台截图，因此这里的“已证实”是源码调用链证据，仍需部署后实测验收。
+- 同一次精简还删除了 `setPlaybackActivity()`，而播放器仍调用它，播放状态上报/15 秒心跳也会出错。
+- 此前发现的 `image-probe-button` 残余事件绑定也是 0.1.22 的真实错误，但后续已清理；0.1.23 只验证了静态 DOM 绑定目标和缓存版本，没覆盖顶层初始化依赖函数是否存在，因此旧 CI 漏掉了当前根因。
 
-### 本轮验证与部署状态
-- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。修复提交链：`b80275cdc8d62baa040bcf4b593b7085a0b9d7d4`（版本/cache-bust/协议/回归检查）、`5c699f12560862ef7bc8cc32c823c2ff2367602c`（更新 HEIC 版本断言）、`ed17aab60148d4da8a39335221b952eca0c270a5`（让首次加载断言兼容 CRLF）。最终代码验证 CI [#46240496489](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240496489) 已成功：Linux 静态检查与 SDK smoke、Pages Function 构建/运行时 WASM smoke、Workers 构建/运行时 WASM smoke，以及 Windows `npm test` 全部通过。
-- 部署 fork `qmancf206/beixiaoguo-CF` 最新核验 main 仍为 `20f721940cf102467ca604cb109d74d7fe9e16d3`，未包含 0.1.23；当前连接对该 fork 只读，没有同步。Cloudflare Worker Build 与生产 `GET /api/v1/health` 实际版本未知；不能仅凭提交或 CI 宣称生产已修复。
-- 目标验收：主页真实加载 JS/CSS 的 URL 为 `v=0.1.23`，且发现、排行榜、新剧、热搜、收藏、搜索、刷新与 DEBUG 恢复。若失败，优先读取控制台第一个未捕获异常和真实加载的 `app.js` URL，不要直接改后端 API。
+### 0.1.24 修复内容
+- 恢复 `loadFavorites()`、`saveFavorites()` 和 `setPlaybackActivity()`；收藏仍只保存在当前浏览器，localStorage 异常仍被捕获；播放状态上报保留正在播放时每 15 秒的心跳。
+- `scripts/check-static.mjs` 增加三个函数定义和对应调用点的回归断言，防止下一次删除 UI 时误删仍被业务使用的辅助函数。
+- 版本统一为 `0.1.24`：`VERSION`、`package.json`、API 版本、前端 DEBUG、页脚、JS/CSS 查询参数及 HEIC 测试断言同步更新；`public/_headers` 的 immutable 策略不变。
+- 根目录 `PROTOCOL.md` 加入一条强制检查：顶层 `state` 初始化调用的辅助函数必须有定义，不能只看 DOM ID。
 
-### 下一步第一动作
-1. 核对本轮提交对应的所有 GitHub Actions 必需 job，记录 CI 链接与结论。
-2. 由有写权限的账号把维护 main 的修复快进同步到部署 fork；等待 Cloudflare Worker Build 完成。
-3. 请求生产 `GET /api/v1/health` 确认 `version=0.1.23`，然后逐项实测首页数据与交互。连接对部署 fork 只读时，不得声称已同步或已部署。
+### 当前代码与测试状态
+- 0.1.24 代码修订提交链：恢复收藏 helper `7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、恢复播放心跳 helper `b17348b4fb9714281daea4d248866e82a0fd06af`、回归检查 `0907a592ab8cf527e5ffb44ead8b7c58dc559c80` 和 `c42f816c3583c54fed1dff1c45ea6177f7a406c0`；版本与缓存同步提交包含 `fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d` 和 `d0bb705597689765c9a91960a95d34bc843350a1`。
+- 维护仓库现已是 0.1.24 代码；完整 CI 状态待本次修订链全部完成后重新核实。不能引用此前 0.1.23 的绿色 CI 来代替本次回归验证。
+
+### 部署边界与下一步第一动作
+- 部署 fork `qmancf206/beixiaoguo-CF` 最新核验仍停在 `cf5dfadc4c138802ddbd2f0e1426cd293fd051c1`（0.1.23）。它的 Workers Builds 与 Pages 检查虽曾通过，但属于旧版，不是 0.1.24 验证。
+- 当前连接对部署 fork 只有只读权限，不能替用户同步代码。0.1.24 尚未进入部署 fork；真实生产 `GET /api/v1/health` 版本未知，不能声称线上已恢复。
+- 第一动作：检查最终 0.1.24 维护仓库 commit 的全部必需 CI。通过后由有写权限的账号把维护 main 快进同步到部署 fork，等待 Cloudflare Worker Build 与 Pages 完成；再检查生产 `GET /api/v1/health` 返回 `version=0.1.24`，最后在真实页面确认首次数据加载、导航/搜索/排行榜/刷新/DEBUG 与播放状态均正常。
+
+---
 
 ### 历史记录：0.1.19 上游图片探测 DEBUG 专版（2026-11-28)
 
