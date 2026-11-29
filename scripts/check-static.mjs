@@ -73,13 +73,14 @@ if (!html.includes("/assets/app.css?v=" + version)) throw new Error("HTML CSS ve
 // Catch startup helpers accidentally deleted during unrelated UI cleanup.
 // The state initializer calls loadFavorites() before any listener is registered;
 // a missing declaration aborts the whole IIFE, leaving DEBUG and every button inert.
-for (const helper of ["loadFavorites", "saveFavorites"]) {
+for (const helper of ["loadFavorites", "saveFavorites", "setPlaybackActivity"]) {
   if (!new RegExp("function\\s+" + helper + "\\s*\\(").test(js)) {
     throw new Error("Homepage favorites helper is missing: " + helper);
   }
 }
-if (!js.includes("favorites: loadFavorites()") || !js.includes("saveFavorites();")) {
-  throw new Error("Homepage favorites persistence call sites are missing.");
+if (!js.includes("favorites: loadFavorites()") || !js.includes("saveFavorites();") ||
+    !js.includes("setPlaybackActivity(true)") || !js.includes("setPlaybackActivity(false)")) {
+  throw new Error("Homepage favorites/playback persistence call sites are missing.");
 }
 
 // Catch startup regressions where a removed UI element still has a direct event binding.
