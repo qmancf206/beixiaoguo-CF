@@ -1,3 +1,8 @@
+## 0.1.25 安全回归补强 — 明确区分 helper 单测与 route 静态断言
+
+- 复核测试后确认：`scripts/test-media-source-diagnostic.mjs` 只导入纯 resolver helper，并不直接运行完整 API route。之前的概述不应把 no-store 头和 trace 脱敏说成这项单测的运行时覆盖。
+- 增强 `scripts/check-static.mjs`：检查 `media-source` 路由实际返回 no-store/no-cache/no-referrer 头；检查 trace 事件只带 host/expiry，禁止把 `sourceInfo.url` 或 session token 传给日志。
+- 区分验证边界：resolver 行为由运行时单测覆盖；route 集成环境由 Pages/Workers WASM smoke build 覆盖路径能编译启动；日志字段与安全响应头由静态回归断言保护。没有真实生产浏览器验收前，仍不能把 Cloudflare 生产部署标为已验证。
 ## 0.1.25 最终验证摘要 — 2026-11-29
 
 - 当前维护仓库 main：`86d548a90cc5468db4dddd6f3f89c10a125a5208`。一键复制实现、独立 resolver、动态版本断言已通过 CI Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988)；随后同步交接文档的 Run [#46279254570](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279254570) 亦通过。

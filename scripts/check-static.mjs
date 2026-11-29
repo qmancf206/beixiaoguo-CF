@@ -22,6 +22,25 @@ if (worker.includes('parts[0] === "route"') || worker.includes('parts[1] === "im
 if (styles.includes(".route-option") || styles.includes(".image-probe-dialog") || styles.includes(".deployment-guide") || styles.includes(".settings-button")) throw new Error("Retired route, deployment and probe styles must not return.");
 if (!html.includes('id="debug-log-button"') || !html.includes('id="debug-dialog"') || !js.includes("DEBUG_STORAGE_KEY") || !js.includes("debugBundle()")) throw new Error("DEBUG viewer and diagnostic collection must remain available.");
 if (!html.includes('id="debug-copy-upstream"') || !js.includes("async function copyCurrentUpstreamTestAddress()") || !js.includes('fetch("/api/v1/media-source/"') || !worker.includes('parts[0] === "media-source" && parts.length === 2') || !worker.includes("resolveMediaSourceForDiagnostic(parts[1]") || !worker.includes('"media.source-diagnostic.ready"') || !worker.includes('return "media-source/:token"')) throw new Error("Manual upstream media-source diagnostic flow or token-safe logging is missing.");
+const sourceDiagnosticStart = worker.indexOf('if (parts[0] === "media-source" && parts.length === 2)');
+const sourceDiagnosticEnd = worker.indexOf('if (parts[0] === "media" && parts[1])', sourceDiagnosticStart);
+const sourceDiagnosticBranch = sourceDiagnosticStart >= 0 && sourceDiagnosticEnd > sourceDiagnosticStart
+  ? worker.slice(sourceDiagnosticStart, sourceDiagnosticEnd) : "";
+const sourceDiagnosticTraceStart = sourceDiagnosticBranch.indexOf('debugRecord(session, "info", "media.source-diagnostic.ready"');
+const sourceDiagnosticTraceEnd = sourceDiagnosticBranch.indexOf('return sendJson(sourceInfo', sourceDiagnosticTraceStart);
+const sourceDiagnosticTrace = sourceDiagnosticTraceStart >= 0 && sourceDiagnosticTraceEnd > sourceDiagnosticTraceStart
+  ? sourceDiagnosticBranch.slice(sourceDiagnosticTraceStart, sourceDiagnosticTraceEnd) : "";
+if (!sourceDiagnosticBranch.includes('"Cache-Control": "no-store"') ||
+    !sourceDiagnosticBranch.includes('"Referrer-Policy": "no-referrer"') ||
+    !sourceDiagnosticBranch.includes('"Pragma": "no-cache"')) {
+  throw new Error("Upstream source diagnostic responses must be non-cacheable and suppress referrers.");
+}
+if (!sourceDiagnosticTrace.includes("host: sourceInfo.host") ||
+    !sourceDiagnosticTrace.includes("expiresAt: sourceInfo.expiresAt") ||
+    sourceDiagnosticTrace.includes("sourceInfo.url") ||
+    sourceDiagnosticTrace.includes("parts[1]")) {
+  throw new Error("Upstream source diagnostic logs must expose only host and expiry, never source URL or token.");
+}
 if (!worker.includes('parts[0] === "prefetch" && request.method === "POST"') || !worker.includes("episodeIds.length > 6") || !worker.includes("最多预解析 6 集")) throw new Error("Edge playback prefetch must be capped at six episodes.");
 if (!styles.includes(".player-preload-container") || !styles.includes(".bxg-preload-video")) throw new Error("Offscreen browser preloading styles are missing.");
 const manifest = JSON.parse(await readFile("public/manifest.webmanifest", "utf8"));
