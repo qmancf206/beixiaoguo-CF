@@ -69,6 +69,18 @@ if (workerWrangler.assets?.directory !== "./public" || workerWrangler.assets?.bi
 if (!workerWrangler.rules?.some(rule => rule.type === "CompiledWasm" && rule.globs?.includes("**/*.wasm"))) throw new Error("Workers Wrangler config must compile the SDK WASM as a precompiled module");
 if (!html.includes("/assets/app.js?v=" + version)) throw new Error("HTML JS version does not match VERSION");
 if (!html.includes("/assets/app.css?v=" + version)) throw new Error("HTML CSS version does not match VERSION");
+
+// Catch startup regressions where a removed UI element still has a direct event binding.
+// Dynamic detail/player IDs are bound inside rendering functions and are excluded here.
+const startupBindingsStart = js.lastIndexOf('document.querySelectorAll(".nav-item")');
+const startupBindingsEnd = js.indexOf('  window.addEventListener("error"', startupBindingsStart);
+if (startupBindingsStart < 0 || startupBindingsEnd < 0) throw new Error("Homepage startup event-binding block could not be located.");
+const startupBindings = js.slice(startupBindingsStart, startupBindingsEnd);
+const staticHtmlIds = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+const directlyBoundIds = [...startupBindings.matchAll(/\$\(["']#([A-Za-z][A-Za-z0-9_-]*)["']\)\s*\.addEventListener\s*\(/g)].map(match => match[1]);
+const missingStartupIds = [...new Set(directlyBoundIds.filter(id => !staticHtmlIds.has(id)))];
+if (missingStartupIds.length) throw new Error("Homepage startup binds events to missing static HTML IDs: " + missingStartupIds.join(", "));
+if (!js.includes('  loadView("discover", false);\n})();')) throw new Error("Initial homepage discovery load is missing.");
 if (!html.includes("Cloudflare 边缘版") || html.includes("家庭局域网") || html.includes("只在你的家庭网络中提供服务")) throw new Error("Cloudflare homepage must not describe the public edge deployment as LAN-only");
 if (!html.includes('id="debug-log-button"') || !html.includes('id="debug-dialog"') || !html.includes('id="debug-copy"')) throw new Error("Homepage must expose the DEBUG log viewer and copy action");
 if (!js.includes("DEBUG_STORAGE_KEY") || !js.includes("api.response.error") || !js.includes("window.unhandledrejection") || !js.includes("image.url.rejected")) throw new Error("Frontend DEBUG logging must capture API, runtime and image failures");

@@ -1,32 +1,27 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-11-28；0.1.22）
+## 当前维护状态（2026-11-29；0.1.23）
 
-### 用户最新要求
-- 用户明确要求精简贝小果 Cloudflare 主页：移除“播放线路”“上游探测”“部署教程”入口；DEBUG 保留。
-- DEBUG 仍有保留价值：0.1.21 的 HEIC/HEIF 浏览器本地解码尚未完成 iPhone 13 / iOS 16.1 Safari 真机验收，图片与播放器也仍需要真实环境诊断。
+### 用户最新反馈与已证实原因
+- 用户报告主页始终显示“正在连接片库…”，DEBUG 计数为 0，导航、搜索、刷新和排行榜均不可用。
+- 提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 的差异证实：0.1.22 主页精简时删除了 `public/index.html` 的上游探测按钮/弹窗，却留下 `public/assets/app.js` 对 `#image-probe-button` 等已删除元素的直接事件绑定。查询返回 `null)，调用 `.addEventListener` 会中断主页 IIFE，后续主页事件和首次 `loadView("discover", false)` 都无法执行。
+- 后续提交 `fafa02c0981ee8bfd2438c2f8782b936e0943a03` 删除了这些残留绑定，但 HTML 仍引用 `app.js?v=0.1.22`。由于 `public/_headers` 对 `/assets/*` 设为一年 `immutable` 缓存，坏版资源 URL 仍可能被浏览器复用；生产浏览器实际加载哪份文件仍需实测确认。
 
-### 0.1.22 已完成
-- 删除播放线路按钮、弹窗、localStorage 状态、Alt-Svc 公告前端流程、`/api/v1/route` API、IP 校验模块 `functions/route-ip.js` 与对应单测。
-- 删除上游图片探测按钮、弹窗、前端探测流程、`/api/v1/debug/image-probe` API、探测模块 `functions/image-probe.js` 与对应单测。此前 0.1.19 的 12 组探测已证明当前签名源返回 HEIC，探测任务已完成。
-- 删除主页部署教程按钮、教程弹窗、`docs/deploy-cloudflare-cn.md`，以及 Cloudflare 版无效的设置表单和 `/api/v1/settings`、`/api/v1/preheat/run` 空壳端点。原设置表单在前端被隐藏，后端 PUT 只返回“不使用 N1 服务端缓存设置”，预热接口返回 501。
-- 同步清理前端事件绑定、CSS、静态检查和 npm test 项目；更新 README 与架构文档。版本 `VERSION`、`package.json`、前端 `APP_VERSION`、API `VERSION`、HTML 资源缓存参数及页脚统一为 0.1.22。
-- 主页保留看剧/搜索/收藏/播放/投屏等原功能；顶部只保留“添加到桌面”和 DEBUG。DEBUG 前后端日志、完整诊断包、每请求 Trace、图片 HEAD 失败记录、HEIC 本地解码阶段日志和播放器事件记录均保留。
+### 0.1.23 本轮修复
+- 版本统一升至 `0.1.23)：`VERSION`、`package.json`、API 版本、前端 DEBUG 版本、主页页脚、JS/CSS 查询参数和 HEIC 回归测试断言同步更新。
+- HTML 改用 `/assets/app.js?v=0.1.23` 与 `/assets/app.css?v=0.1.23`，避免继续使用 0.1.22 的不可变缓存键；保留现有缓存策略。
+- `scripts/check-static.mjs` 新增回归检查：主页启动阶段所有直接以 `$("#id").addEventListener(...)` 形式绑定的 ID 必须存在于初始 HTML，并检查首次发现页加载调用仍存在。详情/播放器动态控件不纳入静态 ID 检查。
+- 新增根目录 `PROTOCOL.md`，规范后续 GPT 的接手、UI 删除、缓存版本、前端验证、CI 和交接步骤。业务 API、榜单、搜索、播放和收藏逻辑未改动。
 
-### 功能代码提交与 CI
-- 本轮功能代码最终提交 SHA：`ac8c99a8019f55a5490a336d289e2f8b1694bc9e`。
-- 清理及回归修订提交：`d955b0fe9fc19291849cfaa574ce0e82d579741c`、`fafa02c0981ee8bfd2438c2f8782b936e0943a03`、`777871668596009008ac57afaf9bb73384fdd154`、`ac8c99a8019f55a5490a336d289e2f8b1694bc9e`。
-- 最终全平台 CI [#46150983842](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46150983842) 已通过：Linux `npm test`、Pages Functions bundle/runtime smoke、Workers bundle/runtime smoke、Windows `npm test` 均成功。中间运行曾发现旧部署教程静态断言、残留探测事件绑定和旧版本断言，均已修正；以最终成功 run 为准。
-
-### 部署与真实验收状态
-- 维护仓库功能代码 main SHA：`ac8c99a8019f55a5490a336d289e2f8b1694bc9e`。
-- 部署 fork `qmancf206/beixiaoguo-CF` 最近核实仍为 `98014d46d23ca6560b6f241548c00484c3466371`，尚未包含 0.1.22。当前 GitHub 连接对部署 fork 只读；Cloudflare Worker Build 与生产 `/api/v1/health` 实际版本尚未确认。
-- 代码/CI 通过不等于线上部署完成。iPhone 13 / iOS 16.1 Safari 的 HEIC 本地解码实机验收仍待 0.1.22 部署后进行；完成前不要删除 DEBUG。
+### 本轮验证与部署状态
+- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。本轮 CI 结论需按此次代码提交对应的 GitHub Actions 记录补齐。
+- 生产 Worker Build 与 `GET /api/v1/health` 实际版本尚未独立确认；不能仅凭提交或 CI 宣称生产已修复。
+- 目标验收：主页真实加载 JS/CSS 的 URL 为 `v=0.1.23)，且发现、排行榜、新剧、热搜、收藏、搜索、刷新与 DEBUG 恢复。若失败，优先读取控制台第一个未捕获异常和真实加载的 `app.js` URL，不要直接改后端 API。
 
 ### 下一步第一动作
-1. 由具备写权限的账号将维护 main 的 0.1.22 快进同步到部署 fork，等待 Cloudflare Worker Build 完成。
-2. 请求生产 `GET /api/v1/health`，确认返回版本为 `0.1.22`；再在 iPhone 13 / iOS 16.1 Safari 测主页封面、详情封面及普通 JPEG/PNG/WebP。
-3. 如图片仍失败，打开保留的 DEBUG 复制诊断包，优先看 `image.heic.client-convert.failed` / `display-failed` 的 `stage`；本轮不重新增加已完成任务的上游探测器。
+1. 核对本轮提交对应的所有 GitHub Actions 必需 job，记录 CI 链接与结论。
+2. 由有写权限的账号把维护 main 的修复快进同步到部署 fork；等待 Cloudflare Worker Build 完成。
+3. 请求生产 `GET /api/v1/health` 确认 `version=0.1.23)，然后逐项实测首页数据与交互。连接对部署 fork 只读时，不得声称已同步或已部署。
 
 ### 历史记录：0.1.19 上游图片探测 DEBUG 专版（2026-11-28)
 
@@ -132,6 +127,7 @@ npm.cmd test
 | 文件 | 用途 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | 后续 GPT／开发者必须遵守的开发、验证与交接规矩 |
+| [PROTOCOL.md](PROTOCOL.md) | 后续对话 GPT 的逐轮操作协议与防回归清单 |
 | [README.md](README.md) | 项目目标、功能状态与 Pages 部署 |
 | [docs/architecture.md](docs/architecture.md) | Functions、匿名 SDK、API 映射与限制 |
 | [DEVELOPMENT-LOG-CN.md](DEVELOPMENT-LOG-CN.md) | 单一累计开发日志 |
@@ -139,14 +135,12 @@ npm.cmd test
 
 ## 当前版本
 
-**0.1.22 — 2026-11-28**
+**0.1.23 — 2026-11-29**
 
-- 已完成主页入口精简：移除 Alt-Svc 自选线路、上游图片格式探测、部署教程和不支持的预热/服务端缓存设置界面与空壳 API。
-- DEBUG 面板和底层诊断能力保留，包括前端/边缘日志、每请求 Trace、图片加载/HEIC 转换阶段和播放器状态。
-- 0.1.21 的受限原图代理与浏览器本地 HEIC/HEIF 转 JPEG 继续保留；Safari 17+ 走原生显示，iOS 16 Safari 与 Chromium 使用自托管 `heic-to@1.6.7`。
-- 已迁移原版 UI/PWA、openhongguo Node.js/WASM SDK、推荐/搜索/详情/分集/榜单/新剧与播放解析 API。
-- 已实现渐进式 MP4 CENC AES-CTR 边缘 Range 解密及加密媒体会话；真实上游分集端到端播放、iPhone 13 / iOS 16.1 Safari HEIC 显示仍需实机验收。
-- Pages 与 Workers 保持独立入口/配置；`worker.js` 与 `wrangler.worker.jsonc` 不与 Pages `wrangler.jsonc` 混用。
+- 修复主页启动中断回归风险；静态检查拒绝主页启动阶段直接绑定不存在的静态 DOM ID，并检查首次发现页加载调用仍保留。
+- HTML 改用 `v=0.1.23` 的 JS/CSS 资源地址；不再引用旧的 0.1.22 缓存 URL。
+- 保留 0.1.22 主页精简结果；DEBUG、搜索、榜单、详情、播放与收藏逻辑不应受影响。
+- CI 与生产验收分别记录；自动测试通过不能替代生产资源版本及真实浏览器回归验收。
 
 ## Pages 部署参数
 

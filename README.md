@@ -1,9 +1,10 @@
 # 贝小果 Cloudflare
 
-贝小果的 Cloudflare 轻量化版本。协作开发前请先阅读 [AGENTS.md](AGENTS.md) 和 [HANDOFF-CN.md](HANDOFF-CN.md)：前者是强制开发规矩，后者记录当前真实进度、CI、部署状态与下一步。
+贝小果的 Cloudflare 轻量化版本。协作开发前必须阅读 [AGENTS.md](AGENTS.md)、[PROTOCOL.md](PROTOCOL.md) 和 [HANDOFF-CN.md](HANDOFF-CN.md)：AGENTS 是强制开发规矩，PROTOCOL 是逐轮操作协议，HANDOFF 记录真实进度、CI、部署状态与下一步。
 
-当前开发版本：0.1.22
+当前开发版本：0.1.23
 
+0.1.23 修复主页启动回归风险：升级版本化静态资源 URL，避免继续请求 0.1.22 的不可变缓存地址；静态检查新增主页启动阶段的 DOM 事件绑定完整性断言，不改动发现、搜索、榜单、播放或 API 行为。
 0.1.22 清理了已失效的浏览器自选线路、已完成任务的上游图片格式探测、主页部署教程，以及 Cloudflare 版并不支持的常驻预热/服务端缓存设置入口。主页只保留看剧所需功能和 DEBUG 诊断面板。0.1.21 的 HEIC/HEIF 浏览器本地解码与受限原图代理继续保留；iPhone 13 / iOS 16 Safari 仍需真实验收。
 
 ## 开发原则
@@ -38,6 +39,7 @@
 - `DEVELOPMENT-LOG-CN.md`：累计开发日志。
 - `docs/architecture.md`：架构与迁移说明。
 - `HANDOFF-CN.md`：单一交接入口。
+- `PROTOCOL.md`：后续对话 GPT 的逐轮操作协议。
 
 ## 声明
 
