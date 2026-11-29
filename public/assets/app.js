@@ -157,6 +157,29 @@
     }
   }
 
+  function setPlaybackActivity(playing) {
+    const payload = JSON.stringify({client_id:playbackClientId,playing:!!playing});
+    try {
+      fetch("/api/v1/playback/activity", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:payload,
+        keepalive:!playing
+      }).catch(() => {});
+    } catch (_) {}
+    window.clearInterval(playbackHeartbeatTimer);
+    playbackHeartbeatTimer = 0;
+    if (playing) {
+      playbackHeartbeatTimer = window.setInterval(() => {
+        fetch("/api/v1/playback/activity", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:payload
+        }).catch(() => {});
+      }, 15000);
+    }
+  }
+
   function loadDebugEntries() {
     try {
       const value = JSON.parse(window.localStorage.getItem(DEBUG_STORAGE_KEY) || "[]");
