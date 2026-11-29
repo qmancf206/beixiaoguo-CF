@@ -27,8 +27,8 @@
 - 先把断言字面量改成 0.1.24（提交 `9fc0cf388d9f7753d0f214cf0a8850f2f0770c7e`），随后进一步改成依据 `pkg.version` 动态检查 `/assets/app.js?v=` 与 `/assets/app.css?v=`，避免下次升版再次出现同类失败（提交 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e`）。
 - 当前连接未提供推送触发的 GitHub Actions workflow run 列表/Checks API 读取能力（`fetch_commit_workflow_runs` 仅覆盖 PR 触发运行，combined commit status 也不包含这类 Actions checks），因此最新提交的完整 CI 是否转绿仍是**未知**。不能把这次代码修正本身当作 CI 通过。应在 [GitHub Actions](https://github.com/xiaobei206/beixiaoguo-CF/actions) 检查最新 main 提交的全部 job。
 ### 部署边界与下一步第一动作
-- 部署 fork `qmancf206/beixiaoguo-CF` 最新核验仍停在 `cf5dfadc4c138802ddbd2f0e1426cd293fd051c1`（0.1.23）。它的 Workers Builds 与 Pages 检查虽曾通过，但属于旧版，不是 0.1.24 验证。
-- 当前连接对部署 fork 只有只读权限，不能替用户同步代码。0.1.24 尚未进入部署 fork；真实生产 `GET /api/v1/health` 版本未知，不能声称线上已恢复。
+- 部署 fork `qmancf206/beixiaoguo-CF` 最新核验已前进到 `b648254adc2c472d9c4557b1d2761bacb7b7b896`（版本 0.1.24），包含恢复三项函数和版本同步；但 fork 中的 `scripts/test-image-client-fallback.mjs` 仍硬编码 `0.1.23` 资源断言，维护 main 后续的动态断言修复 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e` 尚未同步。
+- 当前连接对部署 fork 只有只读权限，不能替用户同步后续测试修正。fork 已包含 0.1.24 前端修复，但测试断言尚未与 main 同步；真实生产 `GET /api/v1/health` 版本未知，不能声称线上已恢复。
 - 第一动作：检查最终 0.1.24 维护仓库 commit 的全部必需 CI。通过后由有写权限的账号把维护 main 快进同步到部署 fork，等待 Cloudflare Worker Build 与 Pages 完成；再检查生产 `GET /api/v1/health` 返回 `version=0.1.24`，最后在真实页面确认首次数据加载、导航/搜索/排行榜/刷新/DEBUG 与播放状态均正常。
 
 ---
