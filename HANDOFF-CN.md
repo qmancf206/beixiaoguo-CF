@@ -14,8 +14,8 @@
 - 新增根目录 `PROTOCOL.md`，规范后续 GPT 的接手、UI 删除、缓存版本、前端验证、CI 和交接步骤。业务 API、榜单、搜索、播放和收藏逻辑未改动。
 
 ### 本轮验证与部署状态
-- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。初始提交 `b80275cdc8d62baa040bcf4b593b7085a0b9d7d4` 的 CI [#46240234822](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240234822) 因 HEIC 回归测试仍断言 0.1.22 资源 URL 而失败；提交 `5c699f12560862ef7bc8cc32c823c2ff2367602c` 修正版本断言，CI [#46240337233](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240337233) 的 Linux 检查/Pages/Workers 烟测全通过，但 Windows `npm test` 发现首页初始加载断言未处理 CRLF。当前修订改为规范化换行后再检查，新的 CI 待验证。
-- 生产 Worker Build 与 `GET /api/v1/health` 实际版本尚未独立确认；不能仅凭提交或 CI 宣称生产已修复。
+- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。修复提交链：`b80275cdc8d62baa040bcf4b593b7085a0b9d7d4`（版本/cache-bust/协议/回归检查）、`5c699f12560862ef7bc8cc32c823c2ff2367602c`（更新 HEIC 版本断言）、`ed17aab60148d4da8a39335221b952eca0c270a5`（让首次加载断言兼容 CRLF）。最终代码验证 CI [#46240496489](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240496489) 已成功：Linux 静态检查与 SDK smoke、Pages Function 构建/运行时 WASM smoke、Workers 构建/运行时 WASM smoke，以及 Windows `npm test` 全部通过。
+- 部署 fork `qmancf206/beixiaoguo-CF` 最新核验 main 仍为 `20f721940cf102467ca604cb109d74d7fe9e16d3`，未包含 0.1.23；当前连接对该 fork 只读，没有同步。Cloudflare Worker Build 与生产 `GET /api/v1/health` 实际版本未知；不能仅凭提交或 CI 宣称生产已修复。
 - 目标验收：主页真实加载 JS/CSS 的 URL 为 `v=0.1.23`，且发现、排行榜、新剧、热搜、收藏、搜索、刷新与 DEBUG 恢复。若失败，优先读取控制台第一个未捕获异常和真实加载的 `app.js` URL，不要直接改后端 API。
 
 ### 下一步第一动作
