@@ -7,7 +7,7 @@ const [api,app,html,packageText,copyScript,license,options]=await Promise.all([
  readFile("functions/image-proxy-options.js","utf8")
 ]);
 const pkg=JSON.parse(packageText),bundle=await stat("public/assets/vendor/heic-to.js");
-assert.equal(pkg.version,"0.1.23");assert.equal(pkg.devDependencies?.["heic-to"],"1.6.7");assert.ok(bundle.size>100000);
+assert.equal(pkg.version,"0.1.24");assert.equal(pkg.devDependencies?.["heic-to"],"1.6.7");assert.ok(bundle.size>100000);
 assert.match(license,/GNU LESSER GENERAL PUBLIC LICENSE[\s\S]*Version 3/i);
 assert.match(copyScript,/dist\/iife\/heic-to\.js/);assert.match(copyScript,/heic-to-LICENSE\.txt/);
 assert.match(api,/url\.searchParams\.get\("mode"\) === "source"/);assert.match(api,/sourceOnly && \(method !== "GET" \|\| !isHeicImageUrl\(target\)\)/);
