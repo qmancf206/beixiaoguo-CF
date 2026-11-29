@@ -1,3 +1,25 @@
+## 0.1.24 — 2026-11-29：恢复主页初始化与播放状态辅助函数
+
+### 用户反馈与根因确认
+- 用户报告主页长期停留在“正在连接片库…”，DEBUG、排行榜、导航、搜索、刷新均无响应，并明确说明使用隐私模式；因此不能将问题继续归结为普通缓存。
+- 对 0.1.22 精简提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 进行差异核查，确认它同时删除了 `loadFavorites()`、`saveFavorites()` 与 `setPlaybackActivity()` 函数定义，却没有删除存量调用。
+- `state` 顶层对象通过 `favorites: loadFavorites()` 立即调用缺失函数，使整个前端 IIFE 在注册任何按钮事件前抛出 ReferenceError；因此首页、DEBUG 和首次片库请求都未启动。缺失的 `setPlaybackActivity()` 还会破坏播放器状态上报与心跳。
+- 0.1.23 只检查静态 HTML 是否含有事件绑定目标，并升级了不可变资源 URL；但没有检查顶层初始化所调用的函数声明。这是旧 CI 漏过根因的直接原因。先前的 image-probe 事件绑定确实也曾中断入口，但已在后续提交清理，并不是本轮新发现的唯一问题。
+
+### 修改
+- 恢复收藏存储 helper：读取与保存仍使用当前浏览器 localStorage；隐私/存储异常保持安全捕获，收藏不上传服务器。
+- 恢复播放状态 helper：调用 `/api/v1/playback/activity` 上报当前状态；播放中保留 15 秒心跳，停止时清理定时器。
+- 静态检查强制确认 `loadFavorites`、`saveFavorites`、`setPlaybackActivity` 都已定义，且对应调用仍然存在。
+- 统一升至 0.1.24：VERSION、package、API、前端 DEBUG、页脚、JS/CSS cache-busting URL 和 HEIC 测试断言同步；更新 README 与 GPT 操作协议。
+
+### 代码提交与验证边界
+- 核心修改提交：`7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、`b17348b4fb9714281daea4d248866e82a0fd06af`；回归检查提交：`0907a592ab8cf527e5ffb44ead8b7c58dc559c80`、`c42f816c3583c54fed1dff1c45ea6177f7a406c0`。版本文件与资源 URL 变更提交：`fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d`、`d0bb705597689765c9a91960a95d34bc843350a1`。
+- 当前修订链的最终 CI 必须重新核实；旧的 0.1.23 CI 只验证旧检查范围，不能证明 0.1.24 回归通过。
+- 部署 fork `qmancf206/beixiaoguo-CF` 仍为 `cf5dfadc4c138802ddbd2f0e1426cd293fd051c1`（0.1.23），它此前的 Workers/Pages Build 成功不代表本次 0.1.24 已部署。当前连接对 fork 只读；生产健康接口和真实页面验收尚未取得证据。
+- 下一步：确认本次维护 main 的全部必需 CI；由有权限账号将 0.1.24 快进同步到部署 fork，等 Cloudflare Build 完成，验证生产 `GET /api/v1/health` 为 0.1.24，再实测主页交互和播放状态。
+
+---
+
 ## 0.1.23 — 2026-11-29：修复主页初始化中断与静态资源缓存风险
 
 ### 用户反馈与证据
