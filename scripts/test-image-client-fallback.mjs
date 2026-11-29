@@ -18,6 +18,6 @@ for(const event of ["started","success","failed","display-failed"])assert.ok(app
 assert.doesNotMatch(app,/HEIC_PENDING_PIXEL|image\.src\s*=\s*HEIC_PENDING_PIXEL/);
 assert.doesNotMatch(app,/image\.heic\.transform\.display-failed|client-heic-conversion-fallback/);
 assert.doesNotMatch(options,/cf\s*:\s*\{\s*image\s*:/);assert.match(options,/image\/heic/);
-assert.match(html,/app\.js\?v=0\.1\.23/);assert.match(html,/app\.css\?v=0\.1\.23/);
+assert.match(html,/app\.js\?v=0\.1\.24/);assert.match(html,/app\.css\?v=0\.1\.24/);
 assert.ok(!app.includes("cdn.jsdelivr.net/npm/heic-to"));
 console.log("Browser-local HEIC conversion and IMG lifecycle regression checks passed.");
