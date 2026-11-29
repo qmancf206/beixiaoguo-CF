@@ -12,7 +12,7 @@
 - 不改业务 API、榜单、搜索、播放、收藏逻辑；不更改现有 immutable 缓存头。
 
 ### 验证和发布边界
-- 修复前维护仓库与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。初始提交 `b80275cdc8d62baa040bcf4b593b7085a0b9d7d4` 的 CI [#46240234822](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240234822) 找到 `scripts/test-image-client-fallback.mjs` 还硬编码了两条 `0.1.22` 资源版本断言；已同步修改为 `0.1.23`，本修订后的 CI 待核实。
+- 修复前维护仓库与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。CI [#46240234822](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240234822) 首次发现 HEIC 回归测试仍硬编码了旧资源版本，提交 `5c699f12560862ef7bc8cc32c823c2ff2367602c` 修正后，CI [#46240337233](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240337233) 的 Linux 全部检查通过；Windows 测试暴露新增初始加载断言对 LF/CRLF 敏感。本次修订已使检查兼容 CRLF，后续 CI 结果待核实。
 - 生产 Worker Build 和 `GET /api/v1/health` 的实际版本未知；不得把提交或 CI 成功描述为生产已修复。
 - 部署后须确认线上健康接口为 0.1.23，实际验证首页数据、导航、搜索、刷新与 DEBUG；若仍失败，记录第一个控制台错误和真实加载的 JS URL。
 
