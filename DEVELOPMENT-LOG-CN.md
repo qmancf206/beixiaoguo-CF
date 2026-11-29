@@ -1,3 +1,9 @@
+## 0.1.25 CI 修正 — 动态化 HEIC 回归测试版本断言
+
+- Run [#46278979979](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278979979) 中，新增的媒体地址 helper 测试通过；随后既有 `scripts/test-image-client-fallback.mjs` 仍硬编码要求 `package.json.version === "0.1.24"`，导致升到 0.1.25 后失败。
+- 已在提交 `0c7628ac3586e10a584c0bca9d6497c3cb999a5f` 移除此硬编码，改为校验 package.json 与 VERSION 一致，同时验证 API VERSION 与前端 APP_VERSION 均匹配发布版本；HEIC 回退测试现在可以跨版本复用。
+- 针对上述提交的 GitHub Actions Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988) 正在运行，最终结果待核实。生产功能仍未确认部署。
+
 ## 0.1.25 CI 修正 — 避免测试初始化完整 Go/WASM API runtime
 
 - 首次 CI Run [#46278730385](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385) 的 Linux job 在新增集成测试导入整个 `functions/api/v1/[[path]].js` 时失败，报 `ERR_MODULE_NOT_FOUND: Cannot find package 'gojs'`。原因是测试直接引入了生产 WASM loader，而该 job 的目的只是测试媒体会话 URL 解封装，没必要启动 SDK runtime。

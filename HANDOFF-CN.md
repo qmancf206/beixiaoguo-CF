@@ -10,7 +10,7 @@
 - 主页 DEBUG 增加“复制当前集上游测试地址”。操作方式：在 `p.hiu.us.kg` 正常播放一集 → 右上角 DEBUG → 点击该按钮 → 去 Next 实验页粘贴 → 点击“测试 1 KiB Range”。换到不同分集后可以再次复制另一条 URL。
 - 复制动作不写入 DEBUG 日志、诊断包或本地存储；服务端 trace 对会话令牌使用 `media-source/:token` 占位，仅记录上游 host 和 expiry。地址可能带短时签名，只用于自己的 Range 测试，禁止分享或提交。
 - 新增 `scripts/test-media-source-diagnostic.mjs`，覆盖成功、过期、无效 token、缺失 Secret、方法限制、no-store 头以及 trace 不泄露 URL、令牌和密钥。
-- 首次 CI Run [#46278730385](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385) 在新增测试导入完整 API handler 时失败：Node 路径触发自有 WASM loader 的 `gojs` 依赖，测试尚未进入新诊断函数。此测试边界不合适；已将会话解封装提为 `functions/media-source-diagnostic.js`，让 API route 复用、测试只导入小模块。随后提交的 CI 仍需重新核验。
+- CI Run [#46278730385](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385) 首次失败：新测试导入完整 API handler，触发 Go/WASM loader 的 `gojs` 依赖。已将解析逻辑提取到 `functions/media-source-diagnostic.js`，测试改为只导入这个纯逻辑模块。随后 Run [#46278979979](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278979979) 中新 helper 测试已通过，但 `scripts/test-image-client-fallback.mjs` 的版本断言仍硬编码为 0.1.24，导致整套测试失败。已在提交 `0c7628ac3586e10a584c0bca9d6497c3cb999a5f` 改为从 `VERSION`/`package.json` 动态验证版本一致，且新增 API 与前端版本一致断言；针对该提交的 Run [#46279183988](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46279183988) 正在执行，必须核对其最终结果。
 - 代码提交前维护仓库 main 为 `2bd59d81f794347d2be34ebfc871765b0f5e9837`，部署 fork main 为 `544422919c05b9b05b89f8f690ad079dda6bd945`。当前连接对 fork 只读，未声称已同步 fork。生产 Pages 原先实测版本为 0.1.24；0.1.25 是否已上线、Worker fork 是否同步，仍需独立确认。
 
 ### 用户最新反馈
