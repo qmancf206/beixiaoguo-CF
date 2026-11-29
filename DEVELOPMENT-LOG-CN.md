@@ -16,6 +16,11 @@
 - 用户指出本次 CI 全红。复核测试源码确认，`scripts/test-image-client-fallback.mjs` 仍把主页 JS/CSS 查询版本写死为 0.1.23，而本轮发布已更新到 0.1.24；旧断言会直接让 HEIC 客户端回归测试失败。
 - 临时更新旧版本断言提交 `9fc0cf388d9f7753d0f214cf0a8850f2f0770c7e` 后，为避免同类问题再出现，将两条检查改为读取 `pkg.version` 动态匹配 HTML 资源 URL，提交 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e`。
 - 当前连接无法读取 push 触发的 Actions run/check-runs 明细；此前的旧版本 CI 不能用于证明本轮通过。最终 CI 结果待 GitHub Actions 最新运行确认；未确认前不标记成功。
+### 生产 Pages 实测证据（来自用户提供的诊断包）
+- 2026-11-29 09:21:22Z，Pages `https://p.hiu.us.kg/` 报告版本 `0.1.24`；Go/WASM runtime initialized=true、exited=false、无 runtime error。
+- 导出的 8 个 API 响应全部 HTTP 200：发现页 6 次、播放解析 1 次、预读 1 次。播放器媒体时长 96.01 秒，`player.media.playing` 记录 3 次，播放缓冲最终达到 96.01 秒且媒体 `errorCode=0`。预读请求 6/6 ready，边缘缓存 stored=3、skipped=0、failed=0、scheduled=3。
+- 图像日志包含 22 次原始 HEIC 显示失败、22 次本地转换开始、22 次转换成功；无本地转换失败或转换后图像显示失败事件。当前错误级别的 `image.heic.raw-source.display-failed` 是 Chrome 无法原生显示 HEIC 后触发本地回退时的记录，随后 JPEG 的 IMG load 成功，因此它不是最终封面失败的证据。可选后续将预期的 fallback 触发日志降级，避免 DEBUG 一片红，但不应改动已成功的转换逻辑。
+- `edge` 顶层数组为空，但 `frontend` 里含 8 个 `edge.trace.received` 和具体 `edge.*` trace 事件；每请求携带的边缘 trace 正常工作。此实测只证明 Pages `p.hiu.us.kg`，Worker `w.hiu.us.kg` 仍需独立验收。
 ### 代码提交与验证边界
 - 核心修改提交：`7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、`b17348b4fb9714281daea4d248866e82a0fd06af`；回归检查提交：`0907a592ab8cf527e5ffb44ead8b7c58dc559c80`、`c42f816c3583c54fed1dff1c45ea6177f7a406c0`。版本文件与资源 URL 变更提交：`fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d`、`d0bb705597689765c9a91960a95d34bc843350a1`、`36c85ee281eb777c31ba6fa813d2c1e547581cdd`（补齐 HTML 中脚本 URL 与页脚的最后两个旧版本号）。
 - 当前修订链的最终 CI 必须重新核实；旧的 0.1.23 CI 只验证旧检查范围，不能证明 0.1.24 回归通过。
