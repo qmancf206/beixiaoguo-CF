@@ -4,24 +4,24 @@
 
 ### 用户最新反馈与已证实原因
 - 用户报告主页始终显示“正在连接片库…”，DEBUG 计数为 0，导航、搜索、刷新和排行榜均不可用。
-- 提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 的差异证实：0.1.22 主页精简时删除了 `public/index.html` 的上游探测按钮/弹窗，却留下 `public/assets/app.js` 对 `#image-probe-button` 等已删除元素的直接事件绑定。查询返回 `null)，调用 `.addEventListener` 会中断主页 IIFE，后续主页事件和首次 `loadView("discover", false)` 都无法执行。
+- 提交 `d955b0fe9fc19291849cfaa574ce0e82d579741c` 的差异证实：0.1.22 主页精简时删除了 `public/index.html` 的上游探测按钮/弹窗，却留下 `public/assets/app.js` 对 `#image-probe-button` 等已删除元素的直接事件绑定。查询返回 `null`，调用 `.addEventListener` 会中断主页 IIFE，后续主页事件和首次 `loadView("discover", false)` 都无法执行。
 - 后续提交 `fafa02c0981ee8bfd2438c2f8782b936e0943a03` 删除了这些残留绑定，但 HTML 仍引用 `app.js?v=0.1.22`。由于 `public/_headers` 对 `/assets/*` 设为一年 `immutable` 缓存，坏版资源 URL 仍可能被浏览器复用；生产浏览器实际加载哪份文件仍需实测确认。
 
 ### 0.1.23 本轮修复
-- 版本统一升至 `0.1.23)：`VERSION`、`package.json`、API 版本、前端 DEBUG 版本、主页页脚、JS/CSS 查询参数和 HEIC 回归测试断言同步更新。
+- 版本统一升至 `0.1.23`：`VERSION`、`package.json`、API 版本、前端 DEBUG 版本、主页页脚、JS/CSS 查询参数和 HEIC 回归测试断言同步更新。
 - HTML 改用 `/assets/app.js?v=0.1.23` 与 `/assets/app.css?v=0.1.23`，避免继续使用 0.1.22 的不可变缓存键；保留现有缓存策略。
 - `scripts/check-static.mjs` 新增回归检查：主页启动阶段所有直接以 `$("#id").addEventListener(...)` 形式绑定的 ID 必须存在于初始 HTML，并检查首次发现页加载调用仍存在。详情/播放器动态控件不纳入静态 ID 检查。
 - 新增根目录 `PROTOCOL.md`，规范后续 GPT 的接手、UI 删除、缓存版本、前端验证、CI 和交接步骤。业务 API、榜单、搜索、播放和收藏逻辑未改动。
 
 ### 本轮验证与部署状态
-- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。本轮 CI 结论需按此次代码提交对应的 GitHub Actions 记录补齐。
+- 修复前维护仓库 main 与部署 fork main 均核实为 `20f721940cf102467ca604cb109d74d7fe9e16d3`。初始修复提交 `b80275cdc8d62baa040bcf4b593b7085a0b9d7d4` 的 CI [#46240234822](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46240234822) 在 `scripts/test-image-client-fallback.mjs` 发现两条仍断言旧资源版本 `0.1.22` 的正则并失败；本次提交修正该测试断言，新的 CI 结果待确认。
 - 生产 Worker Build 与 `GET /api/v1/health` 实际版本尚未独立确认；不能仅凭提交或 CI 宣称生产已修复。
-- 目标验收：主页真实加载 JS/CSS 的 URL 为 `v=0.1.23)，且发现、排行榜、新剧、热搜、收藏、搜索、刷新与 DEBUG 恢复。若失败，优先读取控制台第一个未捕获异常和真实加载的 `app.js` URL，不要直接改后端 API。
+- 目标验收：主页真实加载 JS/CSS 的 URL 为 `v=0.1.23`，且发现、排行榜、新剧、热搜、收藏、搜索、刷新与 DEBUG 恢复。若失败，优先读取控制台第一个未捕获异常和真实加载的 `app.js` URL，不要直接改后端 API。
 
 ### 下一步第一动作
 1. 核对本轮提交对应的所有 GitHub Actions 必需 job，记录 CI 链接与结论。
 2. 由有写权限的账号把维护 main 的修复快进同步到部署 fork；等待 Cloudflare Worker Build 完成。
-3. 请求生产 `GET /api/v1/health` 确认 `version=0.1.23)，然后逐项实测首页数据与交互。连接对部署 fork 只读时，不得声称已同步或已部署。
+3. 请求生产 `GET /api/v1/health` 确认 `version=0.1.23`，然后逐项实测首页数据与交互。连接对部署 fork 只读时，不得声称已同步或已部署。
 
 ### 历史记录：0.1.19 上游图片探测 DEBUG 专版（2026-11-28)
 
