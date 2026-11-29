@@ -2,6 +2,7 @@ import "../../openhongguo-runtime.js";
 import { createClient, SearchFilter } from "openhongguo";
 import { ensureCencRuntime } from "../../cenc-runtime.js";
 import { openMediaSession, parseByteRange, parseContentRange, safeMediaSource, sealMediaSession } from "../../media-session.js";
+import { resolveMediaSourceForDiagnostic } from "../../media-source-diagnostic.js";
 
 const VERSION = "0.1.25";
 const MAX_CLIENTS = 128;
@@ -889,35 +890,20 @@ export async function onRequest(context) {
       if (request.method !== "GET") {
         return sendError(405, "MEDIA_SOURCE_METHOD_NOT_ALLOWED", "上游测试地址只允许 GET 请求。");
       }
-      const secret = context.env?.BXG_MEDIA_SECRET;
-      if (typeof secret !== "string" || secret.length < 32) {
-        return sendError(503, "MEDIA_SECRET_REQUIRED", mediaSecretSetupMessage(runtimeName));
-      }
-      let media;
+      let sourceInfo;
       try {
-        media = await openMediaSession(parts[1], secret);
-      } catch (_) {
-        return sendError(404, "MEDIA_SESSION_INVALID", "播放会话无效，请重新播放当前分集后重试。");
-      }
-      if (media.exp <= Date.now()) {
-        return sendError(410, "MEDIA_SESSION_EXPIRED", "播放会话已过期，请重新播放当前分集后重试。");
-      }
-      let source;
-      try {
-        source = new URL(safeMediaSource(media.sources[0]));
-      } catch (_) {
-        return sendError(502, "MEDIA_SOURCE_REJECTED", "无法提取有效的上游测试地址，请重新播放当前分集。");
+        sourceInfo = await resolveMediaSourceForDiagnostic(parts[1], context.env?.BXG_MEDIA_SECRET);
+      } catch (error) {
+        const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 600 ? error.status : 502;
+        const code = typeof error?.code === "string" ? error.code : "MEDIA_SOURCE_REJECTED";
+        return sendError(status, code, error?.message || "无法提取有效的上游测试地址，请重新播放当前分集。");
       }
       // Never put the signed source URL or content key in diagnostic logs.
       debugRecord(session, "info", "media.source-diagnostic.ready", {
-        host: source.hostname,
-        expiresAt: media.exp
+        host: sourceInfo.host,
+        expiresAt: sourceInfo.expiresAt
       }, requestTrace);
-      return sendJson({
-        url: source.href,
-        host: source.hostname,
-        expiresAt: media.exp
-      }, 200, {
+      return sendJson(sourceInfo, 200, {
         "Cache-Control": "no-store",
         "Pragma": "no-cache",
         "Referrer-Policy": "no-referrer",

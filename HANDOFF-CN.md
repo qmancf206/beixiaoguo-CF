@@ -10,7 +10,7 @@
 - 主页 DEBUG 增加“复制当前集上游测试地址”。操作方式：在 `p.hiu.us.kg` 正常播放一集 → 右上角 DEBUG → 点击该按钮 → 去 Next 实验页粘贴 → 点击“测试 1 KiB Range”。换到不同分集后可以再次复制另一条 URL。
 - 复制动作不写入 DEBUG 日志、诊断包或本地存储；服务端 trace 对会话令牌使用 `media-source/:token` 占位，仅记录上游 host 和 expiry。地址可能带短时签名，只用于自己的 Range 测试，禁止分享或提交。
 - 新增 `scripts/test-media-source-diagnostic.mjs`，覆盖成功、过期、无效 token、缺失 Secret、方法限制、no-store 头以及 trace 不泄露 URL、令牌和密钥。
-- 维护仓库当前 main 的实现提交 CI 已触发：https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385；交付前必须刷新状态。后续文档同步提交也会触发新 CI，须核对那次结果。
+- 首次 CI Run [#46278730385](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385) 在新增测试导入完整 API handler 时失败：Node 路径触发自有 WASM loader 的 `gojs` 依赖，测试尚未进入新诊断函数。此测试边界不合适；已将会话解封装提为 `functions/media-source-diagnostic.js`，让 API route 复用、测试只导入小模块。随后提交的 CI 仍需重新核验。
 - 代码提交前维护仓库 main 为 `2bd59d81f794347d2be34ebfc871765b0f5e9837`，部署 fork main 为 `544422919c05b9b05b89f8f690ad079dda6bd945`。当前连接对 fork 只读，未声称已同步 fork。生产 Pages 原先实测版本为 0.1.24；0.1.25 是否已上线、Worker fork 是否同步，仍需独立确认。
 
 ### 用户最新反馈

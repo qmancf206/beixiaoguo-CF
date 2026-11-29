@@ -1,3 +1,9 @@
+## 0.1.25 CI 修正 — 避免测试初始化完整 Go/WASM API runtime
+
+- 首次 CI Run [#46278730385](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/46278730385) 的 Linux job 在新增集成测试导入整个 `functions/api/v1/[[path]].js` 时失败，报 `ERR_MODULE_NOT_FOUND: Cannot find package 'gojs'`。原因是测试直接引入了生产 WASM loader，而该 job 的目的只是测试媒体会话 URL 解封装，没必要启动 SDK runtime。
+- 已提取纯逻辑模块 `functions/media-source-diagnostic.js`，API route 调用该模块；测试仅导入新模块与 `media-session.js`，不再导入完整 API runtime。静态检查确保 route 仍接入 helper。
+- 回归 CI 结果待后续最新 main workflow run 核验。此次失败原因已保留，不用旧版绿色 CI 代替修复后的验证。
+
 ## 0.1.25 — 2026-11-29：一键复制当前集上游 Range 测试地址
 
 ### 用户目标
