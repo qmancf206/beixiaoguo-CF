@@ -22,13 +22,20 @@
 - 0.1.24 代码修订提交链：恢复收藏 helper `7180652215ed4390c6fb9a58a6e9eaee3c9cd02a`、恢复播放心跳 helper `b17348b4fb9714281daea4d248866e82a0fd06af`、回归检查 `0907a592ab8cf527e5ffb44ead8b7c58dc559c80` 和 `c42f816c3583c54fed1dff1c45ea6177f7a406c0`；版本与缓存同步提交包含 `fe1706cbdd88a99e4c23abe94552ad7699ae7013`、`a98c2d59c8aafc7900aff18e22d0f8eee53a89c4`、`49ce67652500caa55f16ccdfb2be42133c876fcd`、`a687fe73a7e281c920d6b5fb11161ecc37702a1e`、`08a0d1800ee4f8b35be8ce78e73979f9dcc3fe4d` 和 `d0bb705597689765c9a91960a95d34bc843350a1`、`36c85ee281eb777c31ba6fa813d2c1e547581cdd`（最终补齐 HTML 中 JS/CSS 缓存参数与页脚版本） 。
 - 维护仓库现已是 0.1.24 代码；完整 CI 状态待本次修订链全部完成后重新核实。不能引用此前 0.1.23 的绿色 CI 来代替本次回归验证。
 
+### 最新生产 Pages 实测（用户提供 DEBUG 诊断包，2026-11-29 09:21:22Z）
+- **Pages 已实际运行 0.1.24。** 诊断包 URL 为 `https://p.hiu.us.kg/`，`version=0.1.24`；Go/WASM runtime `initialized=true`、`exited=false`、`generation=1`，无 runtime error。
+- 这份日志内已返回的 8 个 API 响应全部 HTTP 200：`/api/v1/discover` 6 次、`/api/v1/play/:episodeId` 1 次、`/api/v1/prefetch` 1 次。推荐数据返回 5–6 项；播放器取到 96.01 秒媒体，出现 3 次 `player.media.playing`，最终 `bufferedEnd=96.01` 且 `errorCode=0`。预读接口返回 200，6 集均 ready；边缘缓存统计 `stored=3`、`skipped=0`、`failed=0`、`scheduled=3`。因此此份实测支持 Pages 首页 API、CENC 播放与预读链路已恢复。
+- 诊断包中的 `edge` 顶层数组虽然为空，但 `frontend` 数组包含 8 次 `edge.trace.received`，以及 `edge.upstream.response`、`edge.sdk.client.ready`、`edge.media.cenc.range`、`edge.media.edge-cache.ready` 等每次响应携带的 trace 事件；这不是 API 完全没有边缘日志。
+- 22 条 `image.heic.raw-source.display-failed` 均有对应的 `image.heic.client-convert.started` 和 `image.heic.client-convert.success`，转换成功事件由转换后的 IMG `load` 触发；没有 `image.heic.client-convert.failed` 或 `image.heic.client-convert.display-failed`。因此不能把这 22 条直接判作封面最终显示失败：它们表示 Chrome 先无法显示上游原始 HEIC，随后本地 HEIC→JPEG 回退成功。当前 `handleGridImageError` 将这类预期的回退触发记录为 `error`，并且全局资源错误捕获再记 `image.resource.error`，日志级别偏吵但不代表转换失败；可另行考虑降为 `debug`/`info`，不应因此改动成功的转换链路。
+- 本次用户证据证明的是 `p.hiu.us.kg` 的 Pages 环境。它**不能**证明 `w.hiu.us.kg` 的独立 Workers 生产部署已同步或正常；Worker 的版本/构建状态仍需单独检查。
+
 ### 最新 CI 红叉排查（新增，2026-11-29）
 - 用户反馈 0.1.24 的 CI 显示红叉。复查 `scripts/test-image-client-fallback.mjs` 发现两个资源地址断言仍硬编码匹配 `0.1.23`，但主页资源 URL 已按发布版本升至 `0.1.24`；因此该测试会在版本检查处失败。这是本轮版本同步遗漏，不应归咎于生产或缓存。
 - 先把断言字面量改成 0.1.24（提交 `9fc0cf388d9f7753d0f214cf0a8850f2f0770c7e`），随后进一步改成依据 `pkg.version` 动态检查 `/assets/app.js?v=` 与 `/assets/app.css?v=`，避免下次升版再次出现同类失败（提交 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e`）。
 - 当前连接未提供推送触发的 GitHub Actions workflow run 列表/Checks API 读取能力（`fetch_commit_workflow_runs` 仅覆盖 PR 触发运行，combined commit status 也不包含这类 Actions checks），因此最新提交的完整 CI 是否转绿仍是**未知**。不能把这次代码修正本身当作 CI 通过。应在 [GitHub Actions](https://github.com/xiaobei206/beixiaoguo-CF/actions) 检查最新 main 提交的全部 job。
 ### 部署边界与下一步第一动作
 - 部署 fork `qmancf206/beixiaoguo-CF` 最新核验已前进到 `b648254adc2c472d9c4557b1d2761bacb7b7b896`（版本 0.1.24），包含恢复三项函数和版本同步；但 fork 中的 `scripts/test-image-client-fallback.mjs` 仍硬编码 `0.1.23` 资源断言，维护 main 后续的动态断言修复 `13f792f0b4b2c6fbf4a7b53175b23810d557e05e` 尚未同步。
-- 当前连接对部署 fork 只有只读权限，不能替用户同步后续测试修正。fork 已包含 0.1.24 前端修复，但测试断言尚未与 main 同步；真实生产 `GET /api/v1/health` 版本未知，不能声称线上已恢复。
+- 当前连接对部署 fork 只有只读权限，不能替用户同步后续测试修正。fork 已包含 0.1.24 前端修复，但测试断言尚未与 main 同步。用户提供的日志已确认 Pages `p.hiu.us.kg` 运行 0.1.24 且实际推荐 API、播放、预读成功；Workers `w.hiu.us.kg` 的生产版本和运行状态仍未知。
 - 第一动作：检查最终 0.1.24 维护仓库 commit 的全部必需 CI。通过后由有写权限的账号把维护 main 快进同步到部署 fork，等待 Cloudflare Worker Build 与 Pages 完成；再检查生产 `GET /api/v1/health` 返回 `version=0.1.24`，最后在真实页面确认首次数据加载、导航/搜索/排行榜/刷新/DEBUG 与播放状态均正常。
 
 ---
