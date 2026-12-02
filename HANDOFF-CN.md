@@ -1,5 +1,33 @@
 # 贝小果 Cloudflare 交接索引
 
+## 当前维护状态（2026-12-02；0.1.26 发布候选）
+
+### 本轮发布目标与改动
+
+- 用户要求为旧生产线仓库 `xiaobei206/beixiaoguo-CF` 发布下一个 Release；当前版本从 `0.1.25` 升至 `0.1.26`。
+- 默认 Go/WASM SDK 从滚动的 `openhongguo/main` 固定为自有正式 Release `v1.0.2`，固定 commit：`68fd4d23afd8f2688bae874b37ea1604b518cb79`。
+- 构建器仍允许显式设置 `BXG_OPENHONGGUO_REF` 做受控实验；常规构建会校验 `v1.0.2` tag 指向预期 commit，tag/commit 不一致时失败关闭。
+- Node SDK、Pages Functions 与独立 Workers smoke test 均验证 release ref 和 commit；静态检查也锁定同一版本，避免未来 SDK main 漂移。
+- 已同步 `VERSION`、`package.json`、API 版本、前端 `APP_VERSION`、页脚和 JS/CSS 缓存参数；新增中文 `CHANGELOG.md` 和仅在完整 CI 通过后发布的 GitHub Release workflow。
+- 本次不改播放器、媒体会话、CENC AES-CTR Range 解密、图片代理、HEIC 回退或 DEBUG 行为。
+
+### 当前代码、测试与部署边界
+
+- 本轮代码目标版本为 `0.1.26`；最终发布候选提交及 CI 结果以 GitHub Actions 对本轮最终提交的实际记录为准，不能用中间提交的 CI 代替。
+- 本轮发布工作流只创建 GitHub Release 与构建元数据，不执行 Cloudflare Pages/Workers 部署。
+- 当前已确认部署 fork `qmancf206/beixiaoguo-CF` 的 main 为旧代码提交 `4cc804372eaceb9187b890a3f5bffcd9db11de6b`，连接权限为只读；因此本轮不能替用户同步 fork。
+- Pages 最近一次用户提供的真实诊断证据（2026-11-29）显示当时实际运行 0.1.24；本轮 0.1.26 的 Pages/Workers 生产版本、Worker Build 状态和线上 health 结果均尚未验证。不能将 CI 或 GitHub Release 描述为生产部署已完成。
+- 真实红果分集端到端播放、CENC Range、iPhone Safari/HEIC 显示以及电视接力均不由本轮 SDK 固定版本 CI 证明，仍须在部署后的真实环境单独验收。
+
+### 下一步第一动作
+
+1. 核对最终提交的 Linux `build-and-smoke` 与 Windows `windows-test` 两个 CI job 全部成功。
+2. 核对 workflow_run 发布器已创建 `v0.1.26`，并检查 build-info / SHA-256 附件。
+3. 有写权限的账号再将维护仓库 main 快进同步至 `qmancf206/beixiaoguo-CF`；等待 Cloudflare Worker Build 与 Pages 部署完成。
+4. 分别检查 Pages 与 Worker 的 `GET /api/v1/health` 版本，然后实测首页首次加载、推荐/搜索/榜单、DEBUG、上游播放和 Range 响应。
+
+---
+
 ## 当前维护状态（2026-11-29；0.1.25）
 
 ### 本轮用户最新目标与实现
