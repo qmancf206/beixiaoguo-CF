@@ -1,3 +1,11 @@
+## 0.1.26 — 固定 openhongguo v1.0.2 Release（2026-12-02）
+
+- 将 Cloudflare 默认 SDK 从滚动 `main` 固定到自有正式 Release `v1.0.2`，并校验 tag 解析到 commit `68fd4d23afd8f2688bae874b37ea1604b518cb79`。
+- Node/WASM smoke、Pages Functions runtime smoke 与 Workers runtime smoke 全部增加 release ref/commit 断言，防止构建意外漂移到其他 SDK 源码。
+- 项目版本统一为 `0.1.26`：`VERSION`、`package.json`、API、前端页脚和 JS/CSS 缓存 URL 同步。
+- GitHub Actions 将验证 Go SDK、CENC native/WASM、Node 测试、Pages 与 Workers bundle/runtime smoke，以及 Windows npm test。
+- 生产部署 fork `qmancf206/beixiaoguo-CF` 当前只读；本次 GitHub Release 不代表 fork 同步、Cloudflare Worker Build 或 Pages/Workers 生产部署已完成。真实上游播放和手机浏览器验收仍须单独进行。
+
 ## 0.1.25 隐私静态检查 CI 结果 — 2026-11-29
 
 - 提交 1676b290b2576132fe81d909afd85d8ccfa565dd 扩展 scripts/check-static.mjs，确保上游诊断接口设置 no-store/no-cache/no-referrer，且 trace 只写 host/expiry，不写完整上游 URL 或会话 token。
