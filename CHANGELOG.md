@@ -1,5 +1,7 @@
 ## [0.1.27] - 2026-12-03
 
+- 正式发布验证：Windows/Ubuntu CI、Go SDK、Pages Functions/WASM 和 Workers dry-run/runtime smoke 全部通过；本次仅发布 GitHub 构建元数据，不部署生产 Cloudflare。
+
 ### openhongguo v1.0.3 编码兼容回退
 - Cloudflare 默认 Go/WASM SDK 固定升级到自有正式 Release `openhongguo v1.0.3`（commit `c38e6e063173845b3f65f8f294981a38d41321ba`），构建时校验 tag 与 commit 一致。
 - 同步 `fallback_api` 多参数兼容取源：按上游候选编码请求备用清晰度，优先 H.264；ByteVC2/VVC-only 模型不再被误识别为正常视频流。
