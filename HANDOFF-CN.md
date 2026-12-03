@@ -8,7 +8,8 @@
 - 源码已证实：Android `AppModel.loadSeries` 与 iOS `AppModel.fetchSeries/fetchEpisodes` 分别调用 `getSeries` 和 `listEpisodes`；原 CF / CF-next 的 `/api/v1/series/:id/detail` 却调用 `getSeriesBatch`。SDK 中 Batch 对应 `multi_video_detail/player/v1`，单剧详情与分集对应 `video_detail/v1/`。
 - 已提交修复：`7b80f8d72bca4da0495458b9af9e1dd173e377b8`。CF 详情路由现在依序调用 `getSeries`、`listEpisodes`，继续返回前端兼容的 `{series, episodes}`；仅当分集调用错误码为 `ANONYMOUS_LIMITED` 时保留剧集详情并返回空分集，同时写入不含设备凭据的诊断事件。其他分集错误仍正常失败。
 - 新增 Node 回归用例覆盖调用顺序、响应结构、匿名空分集容错、其他错误传播和剧集不存在；`npm test` 已接入该测试。
-- 对应 GitHub Actions CI：[#47159113890](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159113890)，上次查询时仍在运行。CI 结果待确认。
+- CI 结果已确认：代码提交 7b80f8d72bca4da0495458b9af9e1dd173e377b8 的 Run [#47159113890](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159113890) 成功；交接文档提交的 Run [#47159423495](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159423495) 成功；Release workflow [#47159521772](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159521772) 成功（Release 不会自动部署 Worker）。
+- 部署 fork qmancf206/beixiaoguo-CF 当前仍为旧 SHA 54db0390a0ee9c35ae64262e06e55699af99519d，本连接对该 fork 只读。生产 Worker/Pages 尚未更新或验收。
 - **尚未证明生产已修复**：本次只提交维护仓库 `xiaobei206/beixiaoguo-CF`；部署 fork `qmancf206/beixiaoguo-CF`、Worker Build、Pages/Worker 运行版本和真实浏览器播放尚未验收。用户此前的 HTTP 200/0 字节或 502 现象是故障证据，但还没有本次改动部署后的新 trace。
 
 ### 下一步第一动作

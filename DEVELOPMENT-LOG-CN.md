@@ -1,3 +1,9 @@
+## 2026-12-04 补充：CF 主线 CI 结果与生产部署边界已核实
+
+- 代码 CI Run [#47159113890](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159113890) 成功；docs CI Run [#47159423495](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159423495) 成功；Release workflow Run [#47159521772](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159521772) 成功。
+- 维护 main 当前提交 f43c34644d883ebf7c516aa1d6a46e922924e79e。部署 fork qmancf206/beixiaoguo-CF 仍为旧 SHA 54db0390a0ee9c35ae64262e06e55699af99519d，连接只读，不能同步。Production Worker / Pages 尚未验收。
+- 代码修复与 CI 已完成，不能据此宣称 Cloudflare 生产站已修复。
+
 ## 0.1.29 维护修复 — 网页详情调用链与原生客户端对齐（2026-12-04）
 
 - 根因线索来自源码对照：原 CF 详情接口调用 `GetSeriesBatch`（`multi_video_detail/player/v1`），原生 Android/iOS 使用 `GetSeries` + `ListEpisodes`（`video_detail/v1/`）。
