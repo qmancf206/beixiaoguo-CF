@@ -107,7 +107,7 @@ try {
   const commit = capture("git", ["rev-parse", "HEAD"], { cwd: sdkDir });
   const remote = capture("git", ["remote", "get-url", "origin"], { cwd: sdkDir });
   if (SDK_REF === SDK_RELEASE_REF && commit !== SDK_RELEASE_COMMIT) {
-    throw new Error("openhongguo v1.0.4 tag does not resolve to the audited release commit: " + commit);
+    throw new Error("openhongguo v1.0.5 tag does not resolve to the audited release commit: " + commit);
   }
   if (!remote.includes("github.com/xiaobei206/openhongguo")) {
     throw new Error("SDK 来源校验失败，拒绝使用非本人仓库：" + remote);
@@ -116,6 +116,8 @@ try {
   const requiredSource = [
     ["sdk/media.go", "resolveVideoTab", "签名 video_tab 备用播放通道"],
     ["sdk/reset.go", "code.Code == 110001", "播放接口 110001 匿名身份轮换"],
+    ["sdk/reset.go", "cloneDeviceProfile", "手动匿名身份更换失败回滚"],
+    ["sdk/client.go", "loadOrRegisterLocked", "匿名档案并发安全重置"],
     ["sdk/media.go", "ensurePlaybackDeviceActivated", "播放前设备激活"],
     ["sdk/client.go", "ensureDeviceHeartbeat", "设备心跳与 EGDI 刷新"],
     ["sdk/client.go", "KlinkEGDI", "匿名设备 EGDI 身份传递"],
