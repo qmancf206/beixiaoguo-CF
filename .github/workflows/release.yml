@@ -60,8 +60,8 @@ jobs:
           mkdir -p dist
           {
             echo "贝小果 Cloudflare v$VERSION"
-            echo "openhongguo release: v1.0.2"
-            echo "openhongguo commit: 68fd4d23afd8f2688bae874b37ea1604b518cb79"
+            echo "openhongguo release: v1.0.3"
+            echo "openhongguo commit: c38e6e063173845b3f65f8f294981a38d41321ba"
             echo "application commit: $CI_SHA"
             echo "validated CI run: $CI_RUN_ID"
             echo "deployment: GitHub source release only; Cloudflare Pages/Workers deployment not performed"

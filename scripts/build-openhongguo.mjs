@@ -9,8 +9,8 @@ import { join } from "node:path";
 
 const SDK_REPOSITORY = "xiaobei206/openhongguo";
 const SDK_GIT_URL = "https://github.com/xiaobei206/openhongguo.git";
-const SDK_RELEASE_REF = "v1.0.2";
-const SDK_RELEASE_COMMIT = "68fd4d23afd8f2688bae874b37ea1604b518cb79";
+const SDK_RELEASE_REF = "v1.0.3";
+const SDK_RELEASE_COMMIT = "c38e6e063173845b3f65f8f294981a38d41321ba";
 const SDK_REF = process.env.BXG_OPENHONGGUO_REF?.trim() || SDK_RELEASE_REF;
 const GO_VERSION = "1.27.4";
 const GO_SHA256 = {

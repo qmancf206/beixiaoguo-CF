@@ -1,3 +1,12 @@
+## [0.1.27] - 2026-12-03
+
+### openhongguo v1.0.3 编码兼容回退
+- Cloudflare 默认 Go/WASM SDK 固定升级到自有正式 Release `openhongguo v1.0.3`（commit `c38e6e063173845b3f65f8f294981a38d41321ba`），构建时校验 tag 与 commit 一致。
+- 同步 `fallback_api` 多参数兼容取源：按上游候选编码请求备用清晰度，优先 H.264；ByteVC2/VVC-only 模型不再被误识别为正常视频流。
+- 保留 Pages / Workers Go/WASM、CENC AES-CTR Range、图片代理、边缘缓存、HEIC 回退和 DEBUG 诊断链路。
+- CI 将执行 Go SDK、CENC native/WASM、Node、Pages/Workers 构建及运行时 smoke；本 Release 仍仅交付源码/构建元数据，不会自动部署生产 Cloudflare Pages/Workers。
+- 浏览器和真实媒体分集播放仍需目标 iPhone/Safari 与生产环境验收。
+
 ## [0.1.26] - 2026-12-02
 
 ### openhongguo SDK 固定版本
