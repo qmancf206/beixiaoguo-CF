@@ -1,3 +1,12 @@
+## [0.1.29] - 2026-12-03
+
+### openhongguo v1.0.5 与手动匿名身份管理
+- Cloudflare 默认 Go/WASM SDK 固定升级到自有正式 Release openhongguo v1.0.5（commit d8b8fcf706bcf711c43d6b29d4556096ca8f6e28）；构建门禁同时校验播放 110001 身份轮换与手动 ResetDevice 失败回滚能力。
+- DEBUG 面板新增“更换当前会话匿名设备”，只重置当前浏览器的 CF 混合模式 profile，不影响其他浏览器会话；不清除收藏、历史、播放进度或设置。
+- 手动操作开始/成功/失败均写入脱敏诊断事件；自动 deviceResets 策略保持不变。
+- 保留 CENC/Range、媒体会话、HEIC 图片代理、浏览器本地转换、边缘 trace 和匿名无数据库架构。
+- CI/Release 仅验证源码与构建；不会同步只读部署 fork，也不会部署 Pages/Workers。生产运行版本需单独确认。
+
 ## [0.1.28] - 2026-12-03
 
 ### 同步 openhongguo v1.0.4 播放身份恢复

@@ -1,12 +1,12 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-12-03；0.1.28 / openhongguo v1.0.4；待最新 CI 与生产验收）
+## 当前维护状态（2026-12-03；0.1.29 / openhongguo v1.0.5；待 CI / Release 与生产验收）
 
 ### 本轮用户证据与判断
 - 用户提供 Cloudflare Lite 0.1.27 诊断（2026-12-03T11:40Z）：SDK build-info 为自有 openhongguo v1.0.3；discover 和 rank 上游 HTTP 200；/api/v1/series/:id/detail 出现 HTTP 502；该诊断没有播放 API 请求记录，因此不能据此判断 CF 当时是否遇到 110001。
 - 同轮开心果 Android 0.4.62 诊断明确捕获播放 /novel/player/video_detail/v1/：HTTP 200、125-byte JSON、stage=server_business_error、业务码 110001。共享 SDK v1.0.4 已对 ResolvePlayback 专门处理此码。
-- openhongguo v1.0.4 已正式发布，tag 指向 a74e7ea72249c8c16533e4ec4cb565d8daff1dc9，具备 Android AAR、iOS XCFramework 与原生库资产；核心 CI 与 Release 均成功。
-- 本轮 CF Lite 0.1.28 将默认 SDK 固定到 v1.0.4，构建源码门禁要求有播放专用 110001 身份轮换逻辑；混合模式保持 deviceResets: 1，仅播放业务码 110001 触发一次 profile rotation，非播放 API 同码不触发。
+- openhongguo v1.0.5 已正式发布，tag 指向 d8b8fcf706bcf711c43d6b29d4556096ca8f6e28，具备 Android AAR、iOS XCFramework 与原生库资产；核心 CI 与 Release 均成功。
+- 本轮 CF Lite 0.1.29 将默认 SDK 固定到 v1.0.5，并增加当前浏览器会话手动身份更换，构建源码门禁要求有播放专用 110001 身份轮换逻辑；混合模式保持 deviceResets: 1，仅播放业务码 110001 触发一次 profile rotation，非播放 API 同码不触发。
 
 ### 本轮变更 / 验证
 - 更新 SDK pin、tag/commit 校验、源码门禁、package/VERSION/API/APP_VERSION/HTML 资源缓存版本与 release build-info。

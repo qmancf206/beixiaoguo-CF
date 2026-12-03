@@ -1,3 +1,9 @@
+## 0.1.29 — openhongguo v1.0.5 与当前浏览器匿名身份管理
+
+- 固定 Go/WASM SDK 到自有正式 Release v1.0.5（commit `d8b8fcf706bcf711c43d6b29d4556096ca8f6e28`），构建时验证播放 110001 处理及手动 ResetDevice 失败回滚源码标记。
+- DEBUG 面板新增“更换当前会话匿名设备”。只影响发起操作的当前浏览器会话；不会清除收藏、历史、播放进度和设置。
+- 保留原有 CENC/Range、DEBUG、HEIC 和无账号架构。此仓库 GitHub Release 不代表生产 Cloudflare 已部署。
+
 # 贝小果 Cloudflare
 
 贝小果的 Cloudflare 轻量化版本。协作开发前必须阅读 [AGENTS.md](AGENTS.md)、[PROTOCOL.md](PROTOCOL.md) 和 [HANDOFF-CN.md](HANDOFF-CN.md)：AGENTS 是强制开发规矩，PROTOCOL 是逐轮操作协议，HANDOFF 记录真实进度、CI、部署状态与下一步。
