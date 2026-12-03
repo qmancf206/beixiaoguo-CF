@@ -1,3 +1,11 @@
+## 0.1.28 — 固定 openhongguo v1.0.4 并启用播放 110001 有限身份轮换（2026-12-03）
+
+- Cloudflare 构建默认 SDK 从 v1.0.3 固定到自有正式 Release v1.0.4，tag 指向 commit a74e7ea72249c8c16533e4ec4cb565d8daff1dc9。
+- 新增构建源码门禁：要求 sdk/reset.go 包含 code.Code == 110001，避免 WASM 意外打进旧 SDK。
+- 混合模式 deviceResets: 1 保持不变；仅 ResolvePlayback 的 110001 会清除当前 session 的匿名 profile 并重新注册后重试一次；非播放 API 的同码错误不触发身份轮换。
+- 版本统一升为 0.1.28，刷新前端资源缓存 key；更新 CHANGELOG、README、HANDOFF。
+- 用户的 0.1.27 线上诊断显示 discover/rank 200、detail 502，但没有播放请求；所以不能证明 CF 线上已出现相同 110001，也不能证明新版本已部署。生产 fork 和 Cloudflare 部署状态必须单独核验。
+
 ## 0.1.26 — 固定 openhongguo v1.0.2 Release（2026-12-02）
 
 - 将 Cloudflare 默认 SDK 从滚动 `main` 固定到自有正式 Release `v1.0.2`，并校验 tag 解析到 commit `68fd4d23afd8f2688bae874b37ea1604b518cb79`。

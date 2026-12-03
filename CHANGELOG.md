@@ -1,3 +1,16 @@
+## [0.1.28] - 2026-12-03
+
+### 同步 openhongguo v1.0.4 播放身份恢复
+- Cloudflare 默认 Go/WASM SDK 固定升级到自有正式 Release openhongguo v1.0.4（commit a74e7ea72249c8c16533e4ec4cb565d8daff1dc9），构建时校验 tag/commit，并新增源码门禁确认播放专用 110001 身份轮换逻辑存在。
+- 混合模式 SDK client 保持 deviceResets: 1：播放接口遇到 HTTP 200 + 业务码 110001 时，最多轮换一次本会话的匿名 profile 并重试；其他 API 的 110001 不触发轮换。
+- 统一更新 VERSION、package.json、Functions API、前端 APP_VERSION、页脚和 JS/CSS 缓存参数为 0.1.28。
+- 保留 CENC/Range、媒体会话、HEIC 图片代理、浏览器本地转换、DEBUG/边缘 trace 和匿名无数据库架构。
+
+### 验证范围与部署边界
+- CI 执行 Go SDK/CENC native/WASM、Node、Pages Functions/WASM smoke、Workers dry-run/runtime smoke 与 Windows npm test。
+- 本 Release 只表示维护仓库源码和构建产物已验证；不会自动同步只读部署 fork，也不会自行部署 Cloudflare Pages/Workers。生产运行版本需单独核对。
+- 用户提供的 0.1.27 实际诊断曾显示 discover/rank 上游 200、详情 HTTP 502，但未含播放请求；该证据不能证明 CF 当时发生 110001。真实播放恢复仍待部署后验收。
+
 ## [0.1.27] - 2026-12-03
 
 - 正式发布验证：Windows/Ubuntu CI、Go SDK、Pages Functions/WASM 和 Workers dry-run/runtime smoke 全部通过；本次仅发布 GitHub 构建元数据，不部署生产 Cloudflare。
