@@ -1,6 +1,22 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-12-03；0.1.29 / openhongguo v1.0.5；待 CI / Release 与生产验收）
+## 当前维护状态（2026-12-04；0.1.29 / openhongguo v1.0.5；详情调用链热修订已提交，CI 与生产验收待确认）
+
+### 2026-12-04 用户故障：浏览器详情接口与原生客户端调用链不一致
+
+- 用户确认：更换匿名身份后 Android/iOS 已恢复播放，但 beixiaoguo-CF、CF-next 与 Web 仍不能正常工作。
+- 源码已证实：Android `AppModel.loadSeries` 与 iOS `AppModel.fetchSeries/fetchEpisodes` 分别调用 `getSeries` 和 `listEpisodes`；原 CF / CF-next 的 `/api/v1/series/:id/detail` 却调用 `getSeriesBatch`。SDK 中 Batch 对应 `multi_video_detail/player/v1`，单剧详情与分集对应 `video_detail/v1/`。
+- 已提交修复：`7b80f8d72bca4da0495458b9af9e1dd173e377b8`。CF 详情路由现在依序调用 `getSeries`、`listEpisodes`，继续返回前端兼容的 `{series, episodes}`；仅当分集调用错误码为 `ANONYMOUS_LIMITED` 时保留剧集详情并返回空分集，同时写入不含设备凭据的诊断事件。其他分集错误仍正常失败。
+- 新增 Node 回归用例覆盖调用顺序、响应结构、匿名空分集容错、其他错误传播和剧集不存在；`npm test` 已接入该测试。
+- 对应 GitHub Actions CI：[#47159113890](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159113890)，上次查询时仍在运行。CI 结果待确认。
+- **尚未证明生产已修复**：本次只提交维护仓库 `xiaobei206/beixiaoguo-CF`；部署 fork `qmancf206/beixiaoguo-CF`、Worker Build、Pages/Worker 运行版本和真实浏览器播放尚未验收。用户此前的 HTTP 200/0 字节或 502 现象是故障证据，但还没有本次改动部署后的新 trace。
+
+### 下一步第一动作
+
+1. 确认本提交 CI 全绿。
+2. 读取部署 fork 当前 main SHA；此连接为只读，不能代用户同步 fork。
+3. 由有权限的部署流程将维护 main 同步至部署 fork，并确认 Worker Build/Pages Deployment 及 `/api/v1/health` 的实际版本。
+4. 使用此前出错的同一作品测试详情、分集与实际播放；记录两个上游 endpoint 的状态/响应字节数和 trace。若仍失败，按新 trace 继续定位，不以代码提交或 CI 绿灯代替实测。
 
 ### 本轮用户证据与判断
 - 用户提供 Cloudflare Lite 0.1.27 诊断（2026-12-03T11:40Z）：SDK build-info 为自有 openhongguo v1.0.3；discover 和 rank 上游 HTTP 200；/api/v1/series/:id/detail 出现 HTTP 502；该诊断没有播放 API 请求记录，因此不能据此判断 CF 当时是否遇到 110001。

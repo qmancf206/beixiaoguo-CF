@@ -1,3 +1,11 @@
+## 0.1.29 维护修复 — 网页详情调用链与原生客户端对齐（2026-12-04）
+
+- 根因线索来自源码对照：原 CF 详情接口调用 `GetSeriesBatch`（`multi_video_detail/player/v1`），原生 Android/iOS 使用 `GetSeries` + `ListEpisodes`（`video_detail/v1/`）。
+- 提交 `7b80f8d72bca4da0495458b9af9e1dd173e377b8`：CF detail route 改为原生同款顺序，保持 `{series, episodes}` JSON；只容忍分集侧 `ANONYMOUS_LIMITED`，系列详情仍返回、episodes 置空；其他错误不吞掉。
+- 增加 helper 单测并接入 `npm test`；覆盖成功调用、ANONYMOUS_LIMITED、其他错误和系列不存在。
+- GitHub Actions CI Run [#47159113890](https://github.com/xiaobei206/beixiaoguo-CF/actions/runs/47159113890) 提交时正在运行，结果待回查。
+- 此提交不等于生产部署；部署 fork `qmancf206/beixiaoguo-CF`、Worker Build、Pages/Worker 实际版本及真实设备播放仍待单独确认。项目版本号暂保持 0.1.29，本次为后端维护提交。
+
 ## [0.1.29] - 2026-12-03
 
 ### openhongguo v1.0.5 与手动匿名身份管理
