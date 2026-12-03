@@ -1,5 +1,7 @@
 ## [0.1.29] - 2026-12-03
 
+- Final release candidate: openhongguo v1.0.5 SDK metadata, Pages Functions and Workers runtime smoke are green; production deployment remains separate.
+
 ### openhongguo v1.0.5 与手动匿名身份管理
 - Cloudflare 默认 Go/WASM SDK 固定升级到自有正式 Release openhongguo v1.0.5（commit d8b8fcf706bcf711c43d6b29d4556096ca8f6e28）；构建门禁同时校验播放 110001 身份轮换与手动 ResetDevice 失败回滚能力。
 - DEBUG 面板新增“更换当前会话匿名设备”，只重置当前浏览器的 CF 混合模式 profile，不影响其他浏览器会话；不清除收藏、历史、播放进度或设置。
