@@ -1,6 +1,14 @@
 # 贝小果 Cloudflare 交接索引
 
-## 当前维护状态（2026-12-04；0.1.29 / openhongguo v1.0.5；详情调用链热修订已提交，CI 与生产验收待确认）
+### 2026-12-04 · v0.1.30 / openhongguo v1.0.6 升级
+
+- 默认 Go/WASM SDK 由 v1.0.5 提升到自有正式 v1.0.6，固定 commit `f64f149b4a8dbd46f74a6879d52d14c3ebf207ba`；构建脚本与 `smoke-sdk.mjs` 同步校验 tag/commit。
+- SDK 的详情/短剧排行/弹幕路由同步原生 V5 签名和元数据；播放 VideoTab 已成为首选路由，随后才按 SDK 有界规则回退。
+- 版本从 0.1.29 升到 0.1.30。GitHub Release 不会自动同步只读 fork `qmancf206/beixiaoguo-CF`，也不会自动部署 Cloudflare Pages/Workers；需要 CI、Release、部署 fork SHA、Cloudflare Build 和生产 health 分别核验。
+- 真实浏览器端详情、分集与播放验收仍需在同一会话、同一作品完成；不能用 CI 通过代替生产部署验收。
+
+
+## 当前维护状态（2026-12-04；0.1.30 / openhongguo v1.0.6；SDK 升级提交，CI、部署 fork 与生产验收待确认）
 
 ### 2026-12-04 用户故障：浏览器详情接口与原生客户端调用链不一致
 

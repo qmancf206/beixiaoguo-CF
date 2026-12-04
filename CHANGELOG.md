@@ -1,3 +1,13 @@
+## [0.1.30] - 2026-12-04
+
+### openhongguo v1.0.6：V5 详情协议与 VideoTab 优先播放
+- 将默认 Go/WASM 源码 SDK 固定升级到自有正式 Release `openhongguo v1.0.6`，tag 必须精确解析到 `f64f149b4a8dbd46f74a6879d52d14c3ebf207ba`；构建前执行 SDK vet/test 与 Node/WASM build。
+- 同步详情、短剧排行、弹幕接口的原生 V5 签名与请求元数据映射；suggest 仍使用独立 V3 路由。
+- 播放取源优先使用 V5 签名的 VideoTab 路由；仅对允许恢复的临时传输/服务端故障或路由不可用按 SDK 有界策略回退 single、multi、legacy；每次主机尝试重新签名，认证、限流、参数错误和取消请求不盲目切换。
+- 构建源码门禁额外检查 VideoTab 已提升为首选路由；保留播放 110001 有界恢复、手动 ResetDevice 失败回滚、EGDI/心跳、CENC/Range、HEIC 图片代理和匿名无数据库架构。
+- 继续执行 Linux/Windows npm test、SDK Go vet/test、CENC native/WASM、Pages Functions/WASM runtime smoke、Workers dry-run/runtime smoke。
+- 本 Release 只发布维护仓库 GitHub 源码/构建元数据；不会自动同步只读部署 fork，也不会部署 Cloudflare Pages/Workers。生产版本须单独检查 Worker Build、Pages Deployment 和 health。
+
 ## [0.1.29] - 2026-12-03
 
 - Final release candidate: openhongguo v1.0.5 SDK metadata, Pages Functions and Workers runtime smoke are green; production deployment remains separate.
