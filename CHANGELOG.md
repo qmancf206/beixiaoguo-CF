@@ -1,3 +1,10 @@
+## [0.1.33] - 2026-12-12
+
+### 升级 openhongguo v1.1.0
+- 默认 Go/WASM 构建固定到自有正式 Release `openhongguo v1.1.0`，精确源码 commit `a2f0299e02a2a7a83d2a70de2ba3cff377d3c9a9`；构建前校验 tag/commit 一致。
+- 保留 SDK vet/test、源码能力门禁、Node/WASM、CENC native/WASM、Pages Functions 与 Workers runtime smoke 验证。
+- 本 Release 只发布维护仓库源码/构建元数据，不自动部署 Cloudflare Pages/Workers，也不自动同步只读部署 fork；生产环境须单独验收。
+
 ## [0.1.32] - 2026-12-08
 
 ### openhongguo v1.0.8：HEVC VPS/DPB-aware level normalization
