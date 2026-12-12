@@ -34,8 +34,28 @@ const instantiateLine = "const { instance } = await WebAssembly.instantiate(byte
 const patchedInstantiate = "const instantiated = await WebAssembly.instantiate(bytes, go.importObject);\n    const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;";
 
 
-const runtimePromiseLine = "  })();\n  return runtime;";
-const patchedRuntimePromise = "  })().catch((error) => {\n    runtime = undefined;\n    throw error;\n  });\n  return runtime;";
+const runtimePromiseLine = `  })().catch((err) => {
+    // Do not pin a rejected initialization promise for the lifetime of the process.
+    runtime = undefined;
+    throw err;
+  });
+  return runtime;`;
+const patchedRuntimePromise = `  })().catch((error) => {
+    const go = globalThis.__BXG_OPENHONGGUO_GO;
+    if (go) go.exited = true;
+    const previousState = globalThis.__BXG_OPENHONGGUO_STATE || {};
+    globalThis.__BXG_OPENHONGGUO_STATE = {
+      ...previousState,
+      generation: Number(previousState.generation || globalThis.__BXG_OPENHONGGUO_GENERATION) || 0,
+      startedAt: previousState.startedAt || Date.now(),
+      exited: true, exitedAt: Date.now(),
+      error: String(error?.message || error).slice(0, 240)
+    };
+    delete globalThis.__openhongguo;
+    runtime = undefined;
+    throw error;
+  });
+  return runtime;`;
 
 let changed = false;
 for (const [original, replacement, description] of [
