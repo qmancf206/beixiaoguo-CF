@@ -1,3 +1,11 @@
+## [0.1.34] - 2026-12-15
+
+### OpenHongGuo v1.1.3：修复明文视频误判 DRM
+- Go/WASM 主构建固定升级到自有正式 SDK v1.1.3，精确源码 commit `1709879da9a20c520e66fc12aeaacadd3419011f`；源码 tag/commit 与能力门禁必须通过。
+- 修复明文 `video_tab` 视频携带遗留 `gear_des_key` / `check_info` 字段时被错误识别为 DRM、因缺少内容密钥无法起播的问题，保留真正加密媒体的 CENC/Range 解密路径。
+- 重新运行 SDK Go tests、Node/WASM 构建、CENC native/WASM 等价测试、Pages Functions 与 Workers runtime smoke。
+- 本 Release 仅发布源码版本和 build-info/校验资产，不部署 Cloudflare Pages/Workers 生产环境。
+
 ## [0.1.33] - 2026-12-12
 
 ### 升级 openhongguo v1.1.0

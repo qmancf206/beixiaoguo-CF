@@ -1,3 +1,11 @@
+## 当前版本：v0.1.34（2026-12-15）
+
+### OpenHongGuo v1.1.3：明文视频 DRM 误判修复
+
+- Go/WASM 固定构建自有 OpenHongGuo v1.1.3（commit `1709879da9a20c520e66fc12aeaacadd3419011f`），并由静态门禁校验 SDK ref/commit 与播放/CENC 能力。
+- 修复明文 video_tab 视频被遗留 DRM 元数据误判的问题，保留真正加密媒体的 CENC/Range 路径。
+- Release 只发布代码与构建元数据；不会自动部署到生产 Cloudflare Pages/Workers。
+
 ## [0.1.32] - 2026-12-08
 
 ### openhongguo v1.0.8：HEVC VPS/DPB-aware level normalization
